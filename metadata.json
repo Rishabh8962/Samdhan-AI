@@ -1,0 +1,6 @@
+{
+  "name": "Samadhan AI",
+  "description": "AI-Powered Grievance Root-Cause Intelligence and Repeat-Complaint Prevention Platform for Madhya Pradesh CM Helpline 181.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
