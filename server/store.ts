@@ -1,59 +1,109 @@
 import fs from 'fs';
 import path from 'path';
 import type {
+  AuditLogEntry,
   ComplaintRecord,
   GrievanceCluster,
+  ImportJobRecord,
   InterventionStatus,
   PreventiveIntervention,
+  TaxonomyEntry,
+  UserAccount,
+  VerificationStatus,
 } from '../src/types';
 import {
   SEEDED_CLUSTERS,
   SEEDED_COMPLAINTS,
   SEEDED_INTERVENTIONS,
 } from './seedData';
+import {
+  SEEDED_AUDIT_LOGS,
+  SEEDED_TAXONOMY,
+  SEEDED_USERS,
+} from './governanceSeed';
 import { computeZScore, findSimilarComplaints } from './intelligenceEngine';
+
+export interface ResolutionReviewRecord {
+  officerReviewNote: string;
+  reviewedBy: string;
+  reviewedAt: string;
+}
 
 export interface SamadhanDatabase {
   complaints: ComplaintRecord[];
   clusters: GrievanceCluster[];
   interventions: PreventiveIntervention[];
+  users: UserAccount[];
+  taxonomy: TaxonomyEntry[];
+  auditLogs: AuditLogEntry[];
+  importJobs: ImportJobRecord[];
+  resolutionReviews: Record<string, ResolutionReviewRecord>;
 }
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
-const DB_FILE = path.join(DATA_DIR, 'samadhan-store.json');
+
+function getDbFilePath(): string {
+  return process.env.SAMADHAN_STORE_PATH
+    ? path.resolve(process.env.SAMADHAN_STORE_PATH)
+    : path.join(DATA_DIR, 'samadhan-store.json');
+}
 
 let memoryCache: SamadhanDatabase | null = null;
 
 function ensureDataDir(): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  const dir = path.dirname(getDbFilePath());
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
   }
+}
+
+function createSeedDatabase(): SamadhanDatabase {
+  return {
+    complaints: structuredClone(SEEDED_COMPLAINTS),
+    clusters: structuredClone(SEEDED_CLUSTERS),
+    interventions: structuredClone(SEEDED_INTERVENTIONS),
+    users: structuredClone(SEEDED_USERS),
+    taxonomy: structuredClone(SEEDED_TAXONOMY),
+    auditLogs: structuredClone(SEEDED_AUDIT_LOGS),
+    importJobs: [],
+    resolutionReviews: {},
+  };
 }
 
 export function loadDatabase(): SamadhanDatabase {
   if (memoryCache) return memoryCache;
   ensureDataDir();
-  if (fs.existsSync(DB_FILE)) {
+  const dbFile = getDbFilePath();
+  if (fs.existsSync(dbFile)) {
     try {
-      const raw = fs.readFileSync(DB_FILE, 'utf-8');
-      const parsed = JSON.parse(raw) as SamadhanDatabase;
+      const raw = fs.readFileSync(dbFile, 'utf-8');
+      const parsed = JSON.parse(raw) as Partial<SamadhanDatabase>;
+      // Upgrade older 30-record persisted store if needed
       if (
         Array.isArray(parsed.complaints) &&
+        parsed.complaints.length >= 100 &&
         Array.isArray(parsed.clusters) &&
-        Array.isArray(parsed.interventions)
+        Array.isArray(parsed.interventions) &&
+        Array.isArray(parsed.users) &&
+        Array.isArray(parsed.taxonomy)
       ) {
-        memoryCache = parsed;
+        memoryCache = {
+          complaints: parsed.complaints,
+          clusters: parsed.clusters,
+          interventions: parsed.interventions,
+          users: parsed.users,
+          taxonomy: parsed.taxonomy,
+          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : structuredClone(SEEDED_AUDIT_LOGS),
+          importJobs: Array.isArray(parsed.importJobs) ? parsed.importJobs : [],
+          resolutionReviews: parsed.resolutionReviews || {},
+        };
         return memoryCache;
       }
     } catch {
       // Fallback to fresh seed if corrupted
     }
   }
-  memoryCache = {
-    complaints: structuredClone(SEEDED_COMPLAINTS),
-    clusters: structuredClone(SEEDED_CLUSTERS),
-    interventions: structuredClone(SEEDED_INTERVENTIONS),
-  };
+  memoryCache = createSeedDatabase();
   saveDatabase(memoryCache);
   return memoryCache;
 }
@@ -61,24 +111,24 @@ export function loadDatabase(): SamadhanDatabase {
 export function saveDatabase(db: SamadhanDatabase): void {
   memoryCache = db;
   ensureDataDir();
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  fs.writeFileSync(getDbFilePath(), JSON.stringify(db, null, 2), 'utf-8');
 }
 
 export function resetDatabaseToSeed(): SamadhanDatabase {
-  const fresh: SamadhanDatabase = {
-    complaints: structuredClone(SEEDED_COMPLAINTS),
-    clusters: structuredClone(SEEDED_CLUSTERS),
-    interventions: structuredClone(SEEDED_INTERVENTIONS),
-  };
+  const fresh = createSeedDatabase();
   saveDatabase(fresh);
   return fresh;
 }
 
-/**
- * Adds a newly analyzed complaint into the store, links it to the best matching
- * cluster (or forms a new cluster if similar unclustered complaints exist), and
- * recalculates cluster metrics & Z-scores.
- */
+export function appendAuditLog(entry: AuditLogEntry): void {
+  const db = loadDatabase();
+  db.auditLogs.unshift(entry);
+  if (db.auditLogs.length > 500) {
+    db.auditLogs = db.auditLogs.slice(0, 500);
+  }
+  saveDatabase(db);
+}
+
 export function ingestAnalyzedComplaint(newComplaint: ComplaintRecord): {
   complaint: ComplaintRecord;
   cluster: GrievanceCluster | null;
@@ -86,7 +136,6 @@ export function ingestAnalyzedComplaint(newComplaint: ComplaintRecord): {
 } {
   const db = loadDatabase();
 
-  // Find semantically similar complaints across existing store
   const similar = findSimilarComplaints(
     newComplaint.embedding,
     `${newComplaint.originalText} ${newComplaint.translatedText}`,
@@ -94,9 +143,13 @@ export function ingestAnalyzedComplaint(newComplaint: ComplaintRecord): {
     db.complaints,
     undefined,
     5,
+    {
+      district: newComplaint.district,
+      registeredAt: newComplaint.registeredAt,
+      service: newComplaint.service,
+    },
   );
 
-  // Determine cluster assignment: prefer strong semantic match in same department or district
   let assignedClusterId: string | null = newComplaint.clusterId;
   if (!assignedClusterId && similar.length > 0) {
     const bestClustered = similar.find(
@@ -111,7 +164,6 @@ export function ingestAnalyzedComplaint(newComplaint: ComplaintRecord): {
     }
   }
 
-  // Fallback: match existing cluster by district + department
   if (!assignedClusterId) {
     const deptCluster = db.clusters.find(
       (cl) =>
@@ -123,7 +175,6 @@ export function ingestAnalyzedComplaint(newComplaint: ComplaintRecord): {
     }
   }
 
-  // Or create a new cluster if 1+ unclustered similar complaints exist in same district/dept
   if (!assignedClusterId) {
     const unclusteredMatch = similar.find(
       (m) =>
@@ -164,6 +215,12 @@ export function ingestAnalyzedComplaint(newComplaint: ComplaintRecord): {
           { week: 'Nov 23', count: 1, repeatCount: unclusteredMatch.complaint.isRepeat ? 1 : 0 },
           { week: 'Nov 30', count: 1, repeatCount: newComplaint.isRepeat ? 1 : 0 },
         ],
+        confidenceLevel: 'Medium',
+        confidenceExplanation: 'Emerging pattern from 2 linked filings; awaiting officer inspection.',
+        verificationStatus: 'Awaiting Review',
+        verificationHistory: [],
+        observedFacts: [`2 related grievances in ${newComplaint.district}.`],
+        aiDetectedPatterns: [`Semantic match (${unclusteredMatch.similarityPct}%) on ${newComplaint.category}.`],
       };
       db.clusters.unshift(newCluster);
     }
@@ -207,6 +264,46 @@ export function ingestAnalyzedComplaint(newComplaint: ComplaintRecord): {
   };
 }
 
+export function verifyClusterHypothesis(
+  clusterId: string,
+  payload: {
+    status: VerificationStatus;
+    comment: string;
+    evidenceNote?: string;
+    correctedRootCause?: string;
+    officerName: string;
+    officerRole: string;
+  },
+): GrievanceCluster | null {
+  const db = loadDatabase();
+  const cl = db.clusters.find((c) => c.id === clusterId);
+  if (!cl) return null;
+
+  const previousStatus: VerificationStatus = cl.verificationStatus || 'Awaiting Review';
+  cl.verificationStatus = payload.status;
+  if (payload.correctedRootCause && payload.correctedRootCause.trim()) {
+    cl.rootCauseSummary = payload.correctedRootCause.trim();
+  }
+  if (payload.status === 'Confirmed' || payload.status === 'Verified') {
+    cl.status = cl.status === 'Active Hotspot' ? 'Root Cause Identified' : cl.status;
+  }
+
+  if (!cl.verificationHistory) cl.verificationHistory = [];
+  cl.verificationHistory.unshift({
+    id: `ver-${Date.now()}`,
+    timestamp: new Date().toISOString(),
+    officerName: payload.officerName,
+    officerRole: payload.officerRole,
+    previousStatus,
+    newStatus: payload.status,
+    comment: payload.comment.trim(),
+    evidenceNote: payload.evidenceNote?.trim() || undefined,
+  });
+
+  saveDatabase(db);
+  return cl;
+}
+
 export function updateInterventionRecord(
   id: string,
   updates: {
@@ -227,12 +324,15 @@ export function updateInterventionRecord(
 
   if (updates.status) {
     iv.status = updates.status;
-    if (updates.status === 'In Progress' && !iv.startedAt) {
+    if (
+      (updates.status === 'In Progress' || updates.status === 'Approved' || updates.status === 'Action Planned') &&
+      !iv.startedAt
+    ) {
       iv.startedAt = nowIso;
     }
-    if (updates.status === 'Completed') {
+    if (updates.status === 'Completed' || updates.status === 'Verified' || updates.status === 'Monitoring') {
       if (!iv.startedAt) iv.startedAt = nowIso;
-      iv.completedAt = nowIso;
+      if (!iv.completedAt) iv.completedAt = nowIso;
       const postWeekly =
         typeof updates.postInterventionWeeklyComplaints === 'number'
           ? updates.postInterventionWeeklyComplaints
@@ -255,15 +355,24 @@ export function updateInterventionRecord(
         (iv.baselineWeeklyComplaints - postWeekly) * 4,
       );
 
-      // Update associated cluster status to Stabilized
       const cl = db.clusters.find((c) => c.id === iv.clusterId);
       if (cl) {
         cl.status = 'Stabilized';
       }
-    } else if (updates.status === 'In Progress') {
+    } else if (
+      updates.status === 'In Progress' ||
+      updates.status === 'Approved' ||
+      updates.status === 'Under Investigation' ||
+      updates.status === 'Action Planned'
+    ) {
       const cl = db.clusters.find((c) => c.id === iv.clusterId);
       if (cl) {
         cl.status = 'Intervention Active';
+      }
+    } else if (updates.status === 'Reopened') {
+      const cl = db.clusters.find((c) => c.id === iv.clusterId);
+      if (cl) {
+        cl.status = 'Active Hotspot';
       }
     }
   }

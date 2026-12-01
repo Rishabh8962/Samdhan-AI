@@ -1,0 +1,24 @@
+# Requirements Traceability Matrix — Samadhan AI
+
+| Requirement | Status | Module | Frontend Implementation | Backend Implementation | Data Store Support | Test Case | Evidence / Limitations |
+|---|---|---|---|---|---|---|---|
+| Recurring grievance patterns | Implemented | Repeat & Cluster Engine | `ClustersView.tsx` | `server/intelligenceEngine.ts`, `server/store.ts` | `clusters[]` + weekly trends | `intelligenceEngine.test.ts` | Cosine + bilingual concept clustering; no external DB required in demo |
+| Service-delivery root causes | Implemented | Root-Cause Intelligence | `ClustersView.tsx` | `server/geminiService.ts`, `server/nlpFallback.ts` | `clusters[]` hypotheses + evidence | `api.test.ts` | Distinguishes observed facts, AI hypotheses & verified findings |
+| Preventive interventions | Implemented | Recommendation Engine | `ClustersView.tsx`, `InterventionsView.tsx` | `POST /api/interventions` | `interventions[]` | `api.test.ts` | Editable proposals requiring officer approval |
+| Repeat complaint prevention | Implemented | Intervention & Impact | `InterventionsView.tsx`, `AnalyticsReportsView.tsx` | `PATCH /api/interventions/:id` | Baseline vs post-action metrics | `intelligenceEngine.test.ts` | Demo-data baseline comparisons labeled explicitly |
+| Hindi / English / Hinglish NLP | Implemented | Multilingual Pipeline | `ComplaintExplorerView.tsx` | `geminiService.ts` + `nlpFallback.ts` | `complaints[]` original + normalized + translated | `intelligenceEngine.test.ts`, `api.test.ts` | Live Gemini when key set; local bilingual NLP fallback otherwise |
+| Consent-based speech-to-text | Deferred (P3) | Optional Audio | Not enabled (no mic permission) | — | — | — | Intentionally omitted per P0–P2 priority order & privacy safeguard |
+| Taxonomy mapping | Implemented | Service Taxonomy | `TaxonomyView.tsx` | `GET/POST/PATCH /api/taxonomy` | `taxonomy[]` versioned hierarchy | `api.test.ts` | Configurable Dept → Service → Category → Subcategory → Root Cause |
+| Duplicate & repeat detection | Implemented | Repeat Detection | `ComplaintExplorerView.tsx`, `ClustersView.tsx` | `findSimilarComplaints()` | Similarity % & match reason | `intelligenceEngine.test.ts` | Preserves original records; never merges/deletes |
+| Geospatial dashboard | Implemented | Geographic Intelligence | `MadhyaPradeshMap.tsx` | `buildDashboardAggregation()` | 12 MP districts + locality coords | `intelligenceEngine.test.ts` | Uses `@vis.gl/react-google-maps` with graceful fallback |
+| Trend alerts | Implemented | Predictive Alerts | `CommandCenterView.tsx` | `computeZScore()` + alert builder | `recentAlerts[]` | `intelligenceEngine.test.ts` | Z-score surge detection against historical baselines |
+| Explainable summaries | Implemented | Explainable AI | `ComplaintExplorerView.tsx`, `ClustersView.tsx` | Structured JSON schema & evidence | `aiSummary`, `rootCauseEvidence` | `api.test.ts` | Every hypothesis links to constituent complaints |
+| Officer feedback | Implemented | Verification Workflow | `ClustersView.tsx` | `POST /api/clusters/:id/verify` | `verificationHistory[]` | `api.test.ts` | Supports Confirmed, Partially Confirmed, Rejected, Investigation |
+| De-identified data | Implemented | PII Shield | `ComplaintExplorerView.tsx`, `DatasetIngestionView.tsx` | `maskPII()`, `maskPhoneNumber()` | Masked strings persisted | `intelligenceEngine.test.ts` | Masks mobile numbers, 12-digit Aadhaar, and emails |
+| Resolution-quality signals | Implemented | Resolution Quality | `ResolutionQualityView.tsx` | `assessResolutionQuality()` | Resolution history + quality score | `intelligenceEngine.test.ts`, `api.test.ts` | Flags post-closure recurrence without accusing staff |
+| Intervention tracking | Implemented | Intervention Lifecycle | `InterventionsView.tsx` | `PATCH /api/interventions/:id` | 11 lifecycle statuses + field notes | `api.test.ts` | Full audit history on status changes |
+| Pilot evaluation | Implemented | Pilot & Impact | `AnalyticsReportsView.tsx` | `GET /api/analytics` | Pilot stage & AI eval metrics | `api.test.ts` | Distinguishes synthetic demo results from live pilot data |
+| Human oversight | Implemented | Approval Controls | All workflow views | Server RBAC + review gates | Verification & approval logs | `api.test.ts` | AI never auto-closes or auto-approves actions |
+| Security & RBAC | Implemented | Auth & Audit | `LoginPage.tsx`, `GovernanceAuditView.tsx` | `server/auth.ts` | `users[]`, `auditLogs[]` | `api.test.ts` | 6 roles enforced server-side; scrypt + HMAC Bearer |
+| Code quality & Testing | Implemented | Engineering QA | Modular TypeScript React | Modular Express services | Persistent JSON store | `npm run lint`, `tsx --test` | Verified via TypeScript strict check & automated suites |
+| Accessibility | Implemented | WCAG 2.2 AA | Semantic HTML + ARIA | — | — | `playwright-cli` checks | Keyboard nav, contrast, labels, non-color status badges |

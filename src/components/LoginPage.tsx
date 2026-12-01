@@ -9,105 +9,133 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
+import {
+  createDemoSession,
+  loginWithCredentials,
+  setAuthToken,
+} from '../api';
+import type { UserAccount, UserRole } from '../types';
 
-export interface OfficerSession {
-  name: string;
-  role: string;
-  email: string;
-  jurisdiction: string;
-}
+export type OfficerSession = Omit<UserAccount, 'passwordHash'>;
 
 interface LoginPageProps {
   onBackToLanding: () => void;
   onLoginSuccess: (session: OfficerSession) => void;
 }
 
-type RolePresetKey = 'state_admin' | 'district_collector' | 'nlp_analyst';
-
-const ROLE_PRESETS: Record<
-  RolePresetKey,
+const ROLE_PRESETS: Array<{
+  role: UserRole;
+  shortLabel: string;
+  name: string;
+  email: string;
+  jurisdiction: string;
+  clearance: string;
+  description: string;
+}> = [
   {
-    label: string;
-    shortLabel: string;
-    name: string;
-    email: string;
-    jurisdiction: string;
-    clearance: string;
-    description: string;
-  }
-> = {
-  state_admin: {
-    label: 'Senior State Administrator',
+    role: 'State Administrator',
     shortLabel: 'State Admin',
     name: 'Dr. A. Raghuvanshi, IAS',
     email: 'ps.samadhan@mp.gov.in',
     jurisdiction: 'All 12 Monitored MP Districts',
-    clearance: 'Statewide CM Helpline 181 Oversight',
+    clearance: 'Full Statewide Oversight, Approvals & Audit',
     description:
-      'Review cross-district anomaly surges, approve preventive engineering budgets, and audit department repeat rates.',
+      'Review cross-district anomaly surges, verify root-cause hypotheses, approve preventive plans, and audit departments.',
   },
-  district_collector: {
-    label: 'District Collector / Nodal Officer',
+  {
+    role: 'District Officer',
     shortLabel: 'District Officer',
     name: 'R.K. Deshmukh, Nodal Officer',
     email: 'collector.sehore@mp.gov.in',
-    jurisdiction: 'Sehore District',
-    clearance: 'District Field Execution & Closure Lock',
+    jurisdiction: 'Sehore',
+    clearance: 'District Verification & Intervention Execution',
     description:
-      'Investigate local water, power, and municipal clusters, assign field engineers, and verify post-action drops.',
+      'Investigate local water, power, and municipal clusters, log field inspections, and measure post-action drops.',
   },
-  nlp_analyst: {
-    label: 'Root-Cause NLP Analyst',
-    shortLabel: 'NLP Analyst',
+  {
+    role: 'Data Analyst',
+    shortLabel: 'Data Analyst',
     name: 'P. Tiwari, Lead Intelligence Analyst',
     email: 'nlp.cell@mp.gov.in',
-    jurisdiction: 'Bilingual Corpus (Hindi & English)',
-    clearance: 'Semantic Clustering & Root-Cause Synthesis',
+    jurisdiction: 'All 12 Monitored MP Districts',
+    clearance: 'Multilingual NLP, Ingestion & Clustering',
     description:
-      'Run cross-lingual vector searches, validate entity extractions, and synthesize root-cause reports from clusters.',
+      'Run cross-lingual vector searches, batch-import grievance datasets, and synthesize root-cause evidence.',
   },
-};
+  {
+    role: 'Department Administrator',
+    shortLabel: 'Dept Admin',
+    name: 'S.P. Verma, Chief Engineer',
+    email: 'dept.energy@mp.gov.in',
+    jurisdiction: 'All 12 Monitored MP Districts',
+    clearance: 'Department Taxonomy & Action Plans',
+    description:
+      'Manage service taxonomy, review department-wide resolution quality, and coordinate nodal engineering teams.',
+  },
+  {
+    role: 'Super Administrator',
+    shortLabel: 'Super Admin',
+    name: 'V. Kulkarni, System Root',
+    email: 'superadmin.samadhan@mp.gov.in',
+    jurisdiction: 'All 12 Monitored MP Districts',
+    clearance: 'Unrestricted RBAC, Users & Security Governance',
+    description:
+      'Provision officer roles, inspect immutable security audit logs, and manage system configuration.',
+  },
+  {
+    role: 'Auditor',
+    shortLabel: 'Auditor (Read-Only)',
+    name: 'M. Shrivastava, CAG Audit Desk',
+    email: 'auditor.mp181@mp.gov.in',
+    jurisdiction: 'All 12 Monitored MP Districts',
+    clearance: 'Read-Only Compliance & Audit Trail Access',
+    description:
+      'Inspect analytics, audit logs, and CSV exports; all write mutations are blocked by backend RBAC.',
+  },
+];
 
 const MP_JURISDICTIONS = [
   'All 12 Monitored MP Districts',
-  'Sehore District',
-  'Sagar District',
-  'Indore District',
-  'Satna District',
-  'Bhopal District',
-  'Jabalpur District',
-  'Vidisha District',
-  'Gwalior District',
-  'Rewa District',
-  'Ujjain District',
-  'Dewas District',
-  'Chhindwara District',
+  'Sehore',
+  'Sagar',
+  'Indore',
+  'Satna',
+  'Bhopal',
+  'Jabalpur',
+  'Vidisha',
+  'Gwalior',
+  'Rewa',
+  'Ujjain',
+  'Dewas',
+  'Chhindwara',
 ];
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   onBackToLanding,
   onLoginSuccess,
 }) => {
-  const [selectedRole, setSelectedRole] = useState<RolePresetKey>('state_admin');
-  const [email, setEmail] = useState(ROLE_PRESETS.state_admin.email);
-  const [password, setPassword] = useState('Samadhan@MP181');
-  const [jurisdiction, setJurisdiction] = useState(ROLE_PRESETS.state_admin.jurisdiction);
+  const [selectedRole, setSelectedRole] = useState<UserRole>('State Administrator');
+  const [email, setEmail] = useState('ps.samadhan@mp.gov.in');
+  const [password, setPassword] = useState('');
+  const [jurisdiction, setJurisdiction] = useState('All 12 Monitored MP Districts');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberSession, setRememberSession] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
 
-  const activePreset = ROLE_PRESETS[selectedRole];
+  const activePreset =
+    ROLE_PRESETS.find((r) => r.role === selectedRole) || ROLE_PRESETS[0];
 
-  const handleRoleChange = (roleKey: RolePresetKey) => {
-    setSelectedRole(roleKey);
-    const preset = ROLE_PRESETS[roleKey];
-    setEmail(preset.email);
-    setJurisdiction(preset.jurisdiction);
+  const handleRoleChange = (role: UserRole) => {
+    setSelectedRole(role);
+    const preset = ROLE_PRESETS.find((r) => r.role === role);
+    if (preset) {
+      setEmail(preset.email);
+      setJurisdiction(preset.jurisdiction);
+    }
     setError(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -116,36 +144,42 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
     if (password.trim().length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError('Passcode must be at least 6 characters (first sign-in sets your scrypt passcode, or use 1-Click Role Entry).');
       return;
     }
 
     setVerifying(true);
-    setTimeout(() => {
-      onLoginSuccess({
-        name: activePreset.name,
-        role: activePreset.label,
+    try {
+      const session = await loginWithCredentials({
         email: email.trim(),
-        jurisdiction,
+        password: password.trim(),
+        districtScope: jurisdiction,
       });
-    }, 280);
+      setAuthToken(session.token);
+      onLoginSuccess(session.user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Authentication failed.');
+    } finally {
+      setVerifying(false);
+    }
   };
 
-  const handleInstantDemo = () => {
+  const handleInstantDemo = async () => {
+    setError(null);
     setVerifying(true);
-    setTimeout(() => {
-      onLoginSuccess({
-        name: activePreset.name,
-        role: activePreset.label,
-        email: activePreset.email,
-        jurisdiction,
-      });
-    }, 180);
+    try {
+      const session = await createDemoSession(selectedRole, jurisdiction);
+      setAuthToken(session.token);
+      onLoginSuccess(session.user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to initialize demo session.');
+    } finally {
+      setVerifying(false);
+    }
   };
 
   return (
     <div className="min-h-screen ambient-civic-bg text-slate-900 flex flex-col">
-      {/* Minimal Top Bar */}
       <header className="px-6 py-4 flex items-center justify-between max-w-[1200px] w-full mx-auto">
         <button
           type="button"
@@ -155,17 +189,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           <ArrowLeft className="w-4 h-4" />
           Back to Samadhan AI Overview
         </button>
-        <div className="text-sm font-bold text-slate-900">Samadhan AI</div>
+        <div className="text-sm font-bold text-indigo-950">Samadhan AI</div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 py-8">
-        <div className="max-w-[1040px] w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Atmospheric Glass Info Panel */}
+      <main className="flex-1 flex items-center justify-center px-6 py-6">
+        <div className="max-w-[1080px] w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Left Crystal Dark Glass Info Panel */}
           <div className="lg:col-span-5 glass-dark text-slate-100 rounded-2xl p-7 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-blue-300">
+              <div className="inline-flex items-center gap-2 text-xs font-medium text-indigo-300">
                 <ShieldCheck className="w-4 h-4" />
-                Authorized Administrative Access
+                Server-Verified RBAC Portal
               </div>
 
               <h1 className="text-2xl font-bold text-white leading-snug">
@@ -173,57 +207,60 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </h1>
 
               <p className="text-xs text-slate-300 leading-relaxed">
-                Select your administrative tier to preview role-tailored oversight across Madhya
-                Pradesh CM Helpline 181 grievances, Google Maps hotspots, and preventive actions.
+                Select one of the 6 role-based access tiers to test server-enforced permissions
+                across Madhya Pradesh grievance intelligence, root-cause verification, and
+                preventive interventions.
               </p>
             </div>
 
-            <div className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2.5">
-              <div className="text-[11px] text-blue-300 font-medium">
-                Active Role Preview &middot; {activePreset.shortLabel}
+            <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-2.5">
+              <div className="text-[11px] text-indigo-200 font-medium">
+                Selected Role &middot; {activePreset.role}
               </div>
               <div className="text-sm font-semibold text-white">{activePreset.name}</div>
-              <div className="text-xs text-slate-300 leading-relaxed">
+              <div className="text-xs text-slate-200 leading-relaxed">
                 {activePreset.description}
               </div>
-              <div className="pt-2 border-t border-white/10 text-[11px] text-emerald-300 flex items-center gap-1.5">
+              <div className="pt-2 border-t border-white/15 text-[11px] text-emerald-300 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>{activePreset.clearance}</span>
               </div>
             </div>
 
-            <div className="text-[11px] text-slate-400">
-              PII-protected analytical environment &middot; Citizen identifiers automatically masked
+            <div className="text-[11px] text-slate-300">
+              Bearer session held in memory only · PII automatically masked on ingestion
             </div>
           </div>
 
-          {/* Right Frosted Glass Interactive Login Card */}
-          <div className="lg:col-span-7 glass-surface rounded-2xl p-7 sm:p-8 flex flex-col justify-center space-y-6">
+          {/* Right Crystal Glass Interactive Login Card */}
+          <div className="lg:col-span-7 glass-surface rounded-2xl p-7 sm:p-8 flex flex-col justify-center space-y-5">
             <div>
               <h2 className="text-xl font-bold text-slate-900">Sign In to Command Center</h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Choose a Madhya Pradesh administrative role or sign in with official credentials
+              <p className="text-xs text-slate-600 mt-1">
+                Preview any administrative role immediately or sign in with a custom scrypt-hashed passcode
               </p>
             </div>
 
-            {/* Interactive Role Switcher Tabs */}
+            {/* 6-Role RBAC Selector */}
             <div>
-              <div className="text-xs font-medium text-slate-600 mb-2">Administrative Role</div>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-200/70 rounded-lg">
-                {(Object.keys(ROLE_PRESETS) as RolePresetKey[]).map((key) => {
-                  const active = selectedRole === key;
+              <div className="text-xs font-medium text-slate-700 mb-2">
+                Select RBAC Role (6 Enforcement Tiers)
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 bg-indigo-100/70 rounded-xl">
+                {ROLE_PRESETS.map((preset) => {
+                  const active = selectedRole === preset.role;
                   return (
                     <button
-                      key={key}
+                      key={preset.role}
                       type="button"
-                      onClick={() => handleRoleChange(key)}
-                      className={`px-2.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      onClick={() => handleRoleChange(preset.role)}
+                      className={`px-2.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
                         active
-                          ? 'bg-white text-slate-900 shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white text-indigo-950 shadow-sm font-semibold'
+                          : 'text-slate-700 hover:text-slate-900 hover:bg-white/50'
                       }`}
                     >
-                      {ROLE_PRESETS[key].shortLabel}
+                      {preset.shortLabel}
                     </button>
                   );
                 })}
@@ -245,7 +282,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="officer@mp.gov.in"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white/85 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white/90 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 />
               </div>
 
@@ -255,16 +292,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     htmlFor="login-password"
                     className="block text-xs font-medium text-slate-700 mb-1"
                   >
-                    Access Passcode
+                    Access Passcode (Optional for Demo Entry)
                   </label>
                   <div className="relative">
                     <input
                       id="login-password"
                       type={showPassword ? 'text' : 'password'}
-                      required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-white/85 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      placeholder="Set or enter passcode"
+                      className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-white/90 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
                     />
                     <button
                       type="button"
@@ -292,7 +329,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     id="login-jurisdiction"
                     value={jurisdiction}
                     onChange={(e) => setJurisdiction(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm bg-white/85 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2.5 text-sm bg-white/90 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   >
                     {MP_JURISDICTIONS.map((j) => (
                       <option key={j} value={j}>
@@ -303,46 +340,41 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
-                <label className="inline-flex items-center gap-2 text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rememberSession}
-                    onChange={(e) => setRememberSession(e.target.checked)}
-                    className="rounded border-slate-300"
-                  />
-                  Keep administrative session active
-                </label>
-                <span className="inline-flex items-center gap-1 text-slate-500">
-                  <Lock className="w-3.5 h-3.5" />
-                  Role-Verified Access
+              <div className="flex items-center justify-between text-xs text-slate-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-indigo-700" />
+                  Server-signed HMAC Bearer session
                 </span>
+                <span>scrypt salted credential hash</span>
               </div>
 
               {error && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-800">
+                <div
+                  role="alert"
+                  className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-800"
+                >
                   {error}
                 </div>
               )}
 
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button
-                  type="submit"
-                  disabled={verifying}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition-colors disabled:opacity-60 whitespace-nowrap"
-                >
-                  {verifying ? 'Verifying Credentials...' : 'Sign In to Samadhan AI'}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
                   type="button"
                   disabled={verifying}
                   onClick={handleInstantDemo}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium bg-white border border-slate-300 text-slate-800 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold bg-indigo-700 text-white rounded-xl hover:bg-indigo-800 transition-colors disabled:opacity-60 whitespace-nowrap"
                 >
-                  <UserCheck className="w-4 h-4 text-blue-700" />
-                  1-Click Demo Entry
+                  <UserCheck className="w-4 h-4" />
+                  {verifying ? 'Issuing Session...' : `Enter as ${activePreset.shortLabel}`}
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={verifying}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold bg-white border border-slate-300 text-slate-800 rounded-xl hover:bg-slate-50 transition-colors disabled:opacity-60 whitespace-nowrap"
+                >
+                  Sign In with Passcode
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </form>

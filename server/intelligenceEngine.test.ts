@@ -1,15 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  analyzeResolutionQualityBatch,
+  assessResolutionQuality,
   buildDashboardAggregation,
   calculateRepeatMetrics,
+  complaintsToCsv,
   computeZScore,
   cosineSimilarity,
   extractSemanticConceptTags,
   filterComplaints,
   findSimilarComplaints,
   maskPII,
+  parseCsvRows,
 } from './intelligenceEngine';
+import {
+  hashPassword,
+  signSessionToken,
+  verifyPassword,
+  verifySessionToken,
+} from './auth';
+import { analyzeComplaintLocally } from './nlpFallback';
 import type {
   ComplaintRecord,
   GrievanceCluster,
@@ -77,7 +88,7 @@ test('bilingual concept extraction matches Hindi and English water complaints', 
   assert.deepEqual(enTags, ['water']);
 });
 
-test('findSimilarComplaints links Hindi and English water complaints with high score', () => {
+test('findSimilarComplaints links Hindi and English water complaints with explainable metadata', () => {
   const hindi = makeComplaint();
   const english = makeComplaint({
     id: 'CMP-2',
@@ -103,11 +114,14 @@ test('findSimilarComplaints links Hindi and English water complaints with high s
     [hindi, english, electricity],
     hindi.id,
     5,
+    { district: hindi.district, registeredAt: hindi.registeredAt, service: hindi.service },
   );
 
   assert.equal(matches.length, 1);
   assert.equal(matches[0].complaint.id, 'CMP-2');
   assert.ok(matches[0].similarityPct >= 75);
+  assert.ok(matches[0].locationRelationship);
+  assert.ok(matches[0].serviceRelationship);
 });
 
 test('computeZScore detects complaint surge anomalies accurately', () => {
@@ -117,13 +131,14 @@ test('computeZScore detects complaint surge anomalies accurately', () => {
   assert.ok(zSpike > 3.0);
 });
 
-test('calculateRepeatMetrics and filterComplaints compute exact counts', () => {
-  const c1 = makeComplaint({ id: '1', district: 'Sehore', isRepeat: true, status: 'Reopened' });
+test('calculateRepeatMetrics and filterComplaints support sorting and exact counts', () => {
+  const c1 = makeComplaint({ id: '1', district: 'Sehore', isRepeat: true, status: 'Reopened', repeatCount: 5 });
   const c2 = makeComplaint({
     id: '2',
     district: 'Indore',
     isRepeat: false,
     status: 'Resolved',
+    repeatCount: 1,
     department: 'Urban Development',
     semanticConceptTags: ['roads'],
   });
@@ -135,6 +150,81 @@ test('calculateRepeatMetrics and filterComplaints compute exact counts', () => {
   const filtered = filterComplaints([c1, c2], { district: 'Sehore', repeatOnly: true });
   assert.equal(filtered.length, 1);
   assert.equal(filtered[0].id, '1');
+
+  const sorted = filterComplaints([c2, c1], { sortBy: 'repeat_desc' });
+  assert.equal(sorted[0].id, '1');
+});
+
+test('assessResolutionQuality flags reopened closures without evidence as Potentially Ineffective', () => {
+  const weakClosure = makeComplaint({
+    id: 'CMP-WEAK',
+    status: 'Reopened',
+    closedAt: '2026-11-18T10:00:00Z',
+    resolutionDescription: 'Closed on phone by field operator.',
+    inspectionEvidenceAttached: false,
+    reopeningHistory: [
+      {
+        date: '2026-11-21T09:00:00Z',
+        reason: 'Water stopped again within 3 days.',
+        previousClosureNote: 'Closed on phone',
+      },
+    ],
+  });
+  const subsequent = makeComplaint({
+    id: 'CMP-SUB',
+    status: 'Open',
+    registeredAt: '2026-11-22T10:00:00Z',
+  });
+
+  const assessment = assessResolutionQuality(weakClosure, [weakClosure, subsequent]);
+  assert.equal(assessment.flag, 'Potentially Ineffective');
+  assert.ok(assessment.score < 60);
+  assert.equal(assessment.reopenCount, 1);
+  assert.ok(assessment.factors.length >= 2);
+
+  const batch = analyzeResolutionQualityBatch([weakClosure, subsequent], {});
+  assert.equal(batch.summary.potentiallyIneffectiveCount, 1);
+});
+
+test('parseCsvRows and complaintsToCsv preserve quoted commas and redact citizen PII', () => {
+  const csvInput = `helplineRef,district,description\nCM181-99,Bhopal,"No water, low pressure for 4 days"`;
+  const parsed = parseCsvRows(csvInput);
+  assert.deepEqual(parsed.headers, ['helplineRef', 'district', 'description']);
+  assert.equal(parsed.rows[0][2], 'No water, low pressure for 4 days');
+
+  const csvOut = complaintsToCsv([makeComplaint()]);
+  assert.ok(csvOut.includes('CM181-2026-10001'));
+  assert.equal(csvOut.includes('9876543210'), false);
+});
+
+test('auth scrypt hashing and HMAC Bearer token signing verify validly and reject tampering', () => {
+  const hash = hashPassword('Samadhan2026!');
+  assert.equal(verifyPassword('Samadhan2026!', hash), true);
+  assert.equal(verifyPassword('WrongPass!', hash), false);
+
+  const { token } = signSessionToken({
+    id: 'USR-01',
+    name: 'Test Admin',
+    email: 'admin@mp.gov.in',
+    role: 'State Administrator',
+    departmentScope: 'All',
+    districtScope: 'All',
+    active: true,
+    createdAt: '2026-01-01T00:00:00Z',
+  });
+  const verified = verifySessionToken(token);
+  assert.equal(verified?.role, 'State Administrator');
+  assert.equal(verifySessionToken(`${token}tampered`), null);
+});
+
+test('analyzeComplaintLocally classifies Hindi, English, and Hinglish accurately', () => {
+  const hi = analyzeComplaintLocally('इंदौर के वार्ड 14 में सड़क पर बहुत गड्ढे हैं और पानी भरा है।');
+  assert.equal(hi.language, 'hi');
+  assert.equal(hi.district, 'Indore');
+
+  const hinglish = analyzeComplaintLocally('Bhopal Kolar mein 4 din se narmada pipe line band hai.');
+  assert.equal(hinglish.language, 'hi-en');
+  assert.equal(hinglish.district, 'Bhopal');
 });
 
 test('buildDashboardAggregation calculates KPIs and intervention statuses from records', () => {
@@ -161,6 +251,7 @@ test('buildDashboardAggregation calculates KPIs and intervention statuses from r
     firstReportedAt: '2026-11-25T10:00:00Z',
     lastReportedAt: '2026-11-28T10:00:00Z',
     weeklyTrend: [{ week: 'W1', count: 2, repeatCount: 1 }],
+    verificationStatus: 'Confirmed',
   };
   const iv1: PreventiveIntervention = {
     id: 'IV-1',
@@ -186,6 +277,7 @@ test('buildDashboardAggregation calculates KPIs and intervention statuses from r
   const dashboard = buildDashboardAggregation([c1, c2], [cluster], [iv1], {});
   assert.equal(dashboard.kpis.totalComplaintsAnalyzed, 2);
   assert.equal(dashboard.kpis.uniqueComplaintClusters, 1);
+  assert.equal(dashboard.kpis.verifiedRootCausesCount, 1);
   assert.equal(dashboard.kpis.repeatComplaintPercentage, 50);
   assert.equal(dashboard.kpis.emergingHotspotsCount, 1);
   assert.equal(dashboard.kpis.completedInterventions, 1);

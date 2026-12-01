@@ -4,6 +4,7 @@ import type {
   PreventiveIntervention,
 } from '../src/types';
 import { extractSemanticConceptTags, maskPII } from './intelligenceEngine';
+import { generateSyntheticMpComplaints } from './governanceSeed';
 
 // Deterministic 12-dimensional concept embedding helper for seeded demonstration records
 // Dimensions: [water, electricity, roads, health, pds, revenue, education, municipal, rural, urban, outage, recurring]
@@ -958,18 +959,40 @@ const rawComplaints: Array<Omit<ComplaintRecord, 'semanticConceptTags' | 'isDemo
   },
 ];
 
-export const SEEDED_COMPLAINTS: ComplaintRecord[] = rawComplaints.map((item) => ({
-  ...item,
-  originalText: maskPII(item.originalText),
-  normalizedText: maskPII(item.normalizedText),
-  translatedText: maskPII(item.translatedText),
-  semanticConceptTags: extractSemanticConceptTags(
-    `${item.originalText} ${item.translatedText} ${item.category}`,
-  ),
-  isDemonstrationData: true,
-}));
+export const SEEDED_COMPLAINTS: ComplaintRecord[] = [
+  ...rawComplaints.map((item) => ({
+    ...item,
+    originalText: maskPII(item.originalText),
+    normalizedText: maskPII(item.normalizedText),
+    translatedText: maskPII(item.translatedText),
+    semanticConceptTags: extractSemanticConceptTags(
+      `${item.originalText} ${item.translatedText} ${item.category}`,
+    ),
+    isDemonstrationData: true,
+    analysisMode: 'seeded-demo' as const,
+    closedAt: item.status === 'Reopened' ? '2026-11-26T16:00:00Z' : item.status === 'Resolved' ? '2026-11-24T17:00:00Z' : undefined,
+    resolutionDescription:
+      item.status === 'Reopened'
+        ? 'Temporary pump starter reset; ticket marked resolved without voltage check.'
+        : item.status === 'Resolved'
+          ? 'Verified field resolution completed with nodal officer sign-off.'
+          : undefined,
+    reopeningHistory:
+      item.status === 'Reopened'
+        ? [
+            {
+              date: '2026-11-28T10:00:00Z',
+              reason: 'Same service disruption recurred within 48 hours of closure.',
+              previousClosureNote: 'Temporary starter reset; closed on CM181 portal.',
+            },
+          ]
+        : undefined,
+    inspectionEvidenceAttached: item.status === 'Resolved',
+  })),
+  ...generateSyntheticMpComplaints(490),
+];
 
-export const SEEDED_CLUSTERS: GrievanceCluster[] = [
+const RAW_CLUSTERS: GrievanceCluster[] = [
   {
     id: 'CL-001',
     title: 'Ichhawar-Ashta Rural Borewell & Voltage-Induced Pump Failures',
@@ -1163,6 +1186,60 @@ export const SEEDED_CLUSTERS: GrievanceCluster[] = [
     ],
   },
 ];
+
+export const SEEDED_CLUSTERS: GrievanceCluster[] = RAW_CLUSTERS.map((cl) => {
+  const clusterComplaints = SEEDED_COMPLAINTS.filter((c) => c.clusterId === cl.id);
+  const repeatComplaintCount = clusterComplaints.filter((c) => c.isRepeat).length;
+  const count = Math.max(cl.complaintCount, clusterComplaints.length);
+  const repeatRate = count > 0 ? Number(((repeatComplaintCount / count) * 100).toFixed(1)) : cl.repeatRate;
+
+  const isConfirmed = cl.id === 'CL-002' || cl.id === 'CL-003';
+  const isVerified = cl.id === 'CL-005' || cl.id === 'CL-006';
+
+  return {
+    ...cl,
+    complaintCount: count,
+    repeatComplaintCount: Math.max(cl.repeatComplaintCount, repeatComplaintCount),
+    repeatRate,
+    confidenceLevel: cl.anomalyZScore >= 2.0 ? 'High' : 'Medium',
+    confidenceExplanation: `Derived from ${count} semantically aligned Hindi, English & Hinglish records (Z=${cl.anomalyZScore}). AI hypothesis requires officer field verification.`,
+    alternativeExplanations: [
+      'Seasonal demand surge temporarily exceeding existing asset capacity.',
+      'Upstream dependency interruption (e.g., feeder power cut or supply schedule mismatch).',
+    ],
+    missingEvidence: [
+      'Timestamped field engineer maintenance log for past 30 days.',
+      'Physical asset inspection measurement record.',
+    ],
+    verificationSteps: [
+      `Inspect ${cl.affectedInfrastructure} across ${cl.blockOrWard}, ${cl.district}.`,
+      'Audit prior closed ticket notes against subsequent citizen reopenings.',
+      'Confirm or refine root-cause hypothesis before approving capital expenditure.',
+    ],
+    verificationStatus: isVerified ? 'Verified' : isConfirmed ? 'Confirmed' : 'Awaiting Review',
+    verificationHistory: isVerified || isConfirmed
+      ? [
+          {
+            id: `ver-${cl.id}-1`,
+            timestamp: cl.lastReportedAt,
+            officerName: 'Dr. A. Raghuvanshi, IAS',
+            officerRole: 'State Administrator',
+            previousStatus: 'Awaiting Review',
+            newStatus: isVerified ? 'Verified' : 'Confirmed',
+            comment: 'Reviewed constituent complaints and field evidence; approved for preventive action tracking.',
+          },
+        ]
+      : [],
+    observedFacts: [
+      `${count} citizen complaints mapped to ${cl.department} in ${cl.district}.`,
+      `${repeatRate}% of clustered filings are marked repeat or reopened.`,
+    ],
+    aiDetectedPatterns: [
+      `Cross-lingual semantic convergence on ${cl.affectedInfrastructure}.`,
+      `Weekly surge Z-score measured at ${cl.anomalyZScore}.`,
+    ],
+  };
+});
 
 export const SEEDED_INTERVENTIONS: PreventiveIntervention[] = [
   {

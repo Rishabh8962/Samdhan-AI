@@ -3,8 +3,10 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  Eye,
   MessageSquarePlus,
   PlayCircle,
+  RotateCcw,
   XCircle,
 } from 'lucide-react';
 import {
@@ -22,19 +24,28 @@ import type { InterventionStatus, PreventiveIntervention } from '../types';
 
 interface InterventionsViewProps {
   initialStatusFilter?: string;
+  canManage: boolean;
   onDataMutated: () => void;
 }
 
 const STATUS_TABS: Array<'All' | InterventionStatus> = [
   'All',
   'Awaiting Review',
+  'Approved',
+  'Under Investigation',
+  'Action Planned',
   'In Progress',
   'Completed',
+  'Monitoring',
+  'Verified',
+  'Reopened',
+  'Rejected',
   'Dismissed',
 ];
 
 export const InterventionsView: React.FC<InterventionsViewProps> = ({
   initialStatusFilter = 'All',
+  canManage,
   onDataMutated,
 }) => {
   const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter);
@@ -77,6 +88,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
     nextStatus?: InterventionStatus,
     note?: string,
   ) => {
+    if (!canManage) return;
     setBusyId(iv.id);
     setError(null);
     try {
@@ -84,7 +96,9 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
         status: nextStatus,
         fieldNote: note,
         postInterventionWeeklyComplaints:
-          nextStatus === 'Completed' ? postCounts[iv.id] ?? 0 : undefined,
+          nextStatus === 'Completed' || nextStatus === 'Verified'
+            ? postCounts[iv.id] ?? 0
+            : undefined,
       });
       setInterventions((prev) =>
         prev.map((item) => (item.id === iv.id ? res.intervention : item)),
@@ -104,7 +118,9 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
     statusFilter === 'All' ? true : iv.status === statusFilter,
   );
 
-  const completed = interventions.filter((i) => i.status === 'Completed');
+  const completed = interventions.filter((i) =>
+    ['Completed', 'Monitoring', 'Verified'].includes(i.status),
+  );
   const totalPrevented = interventions.reduce((sum, i) => sum + i.preventedComplaintsEst, 0);
   const avgReduction =
     completed.length > 0
@@ -114,7 +130,9 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
       : 0;
 
   const impactChartData = interventions
-    .filter((i) => i.status === 'Completed' || i.status === 'In Progress')
+    .filter((i) =>
+      ['Completed', 'In Progress', 'Monitoring', 'Verified'].includes(i.status),
+    )
     .map((i) => ({
       name: `${i.district} (${i.id})`,
       baseline: i.baselineWeeklyComplaints,
@@ -128,15 +146,21 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
-              Preventive Interventions &amp; Impact Measurement
+              Preventive Interventions &amp; 11-Stage Lifecycle Tracking
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Review AI-generated preventive recommendations, monitor district field execution, and verify repeat-complaint reduction
+            <p className="text-xs text-slate-600 mt-0.5">
+              Review recommendations, manage departmental execution from approval to monitoring &amp; verification, and measure repeat-complaint reduction
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-md">
-            {STATUS_TABS.map((tab) => {
+            {STATUS_TABS.filter(
+              (tab) =>
+                tab === 'All' ||
+                tab === statusFilter ||
+                ['Awaiting Review', 'Approved', 'In Progress', 'Completed', 'Monitoring', 'Verified'].includes(tab) ||
+                interventions.some((i) => i.status === tab),
+            ).map((tab) => {
               const count =
                 tab === 'All'
                   ? interventions.length
@@ -146,7 +170,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                   key={tab}
                   type="button"
                   onClick={() => setStatusFilter(tab)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap tabular-nums ${
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap tabular-nums ${
                     statusFilter === tab
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
@@ -159,21 +183,23 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-slate-100">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-slate-200/70">
           <div>
             <div className="text-xs text-slate-500">Awaiting Officer Review</div>
-            <div className="text-xl font-semibold text-blue-700 font-mono tabular-nums mt-1">
-              {interventions.filter((i) => i.status === 'Awaiting Review').length}
+            <div className="text-xl font-semibold text-indigo-700 font-mono tabular-nums mt-1">
+              {interventions.filter((i) => ['Identified', 'Awaiting Review'].includes(i.status)).length}
             </div>
           </div>
           <div>
             <div className="text-xs text-slate-500">Active Field Execution</div>
             <div className="text-xl font-semibold text-amber-700 font-mono tabular-nums mt-1">
-              {interventions.filter((i) => i.status === 'In Progress').length}
+              {interventions.filter((i) =>
+                ['Approved', 'Under Investigation', 'Action Planned', 'In Progress'].includes(i.status),
+              ).length}
             </div>
           </div>
           <div>
-            <div className="text-xs text-slate-500">Avg. Repeat Reduction (Completed)</div>
+            <div className="text-xs text-slate-500">Avg. Repeat Reduction (Completed/Verified)</div>
             <div className="text-xl font-semibold text-emerald-700 font-mono tabular-nums mt-1">
               {avgReduction}%
             </div>
@@ -250,7 +276,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                       <span>Priority: {iv.priority}</span>
                     </div>
                     <h3 className="text-base font-semibold text-slate-900 mt-1">{iv.title}</h3>
-                    <div className="text-xs text-slate-500 mt-0.5">
+                    <div className="text-xs text-slate-600 mt-0.5">
                       Linked Cluster: {iv.clusterTitle} &middot; Nodal Officer: {iv.nodalOfficer} &middot;{' '}
                       {iv.estimatedCostBand}
                     </div>
@@ -259,21 +285,22 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                   <div className="text-right shrink-0">
                     <span
                       className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                        iv.status === 'Completed'
+                        ['Completed', 'Verified'].includes(iv.status)
                           ? 'text-emerald-700'
-                          : iv.status === 'In Progress'
+                          : ['In Progress', 'Monitoring', 'Approved', 'Action Planned', 'Under Investigation'].includes(iv.status)
                             ? 'text-amber-700'
                             : iv.status === 'Awaiting Review'
-                              ? 'text-blue-700'
-                              : 'text-slate-500'
+                              ? 'text-indigo-700'
+                              : 'text-red-700'
                       }`}
                     >
-                      {iv.status === 'Completed' && <CheckCircle2 className="w-4 h-4" />}
-                      {iv.status === 'In Progress' && <Clock className="w-4 h-4" />}
+                      {['Completed', 'Verified'].includes(iv.status) && <CheckCircle2 className="w-4 h-4" />}
+                      {['In Progress', 'Approved', 'Action Planned', 'Under Investigation'].includes(iv.status) && <Clock className="w-4 h-4" />}
+                      {iv.status === 'Monitoring' && <Eye className="w-4 h-4" />}
                       {iv.status === 'Awaiting Review' && <ClipboardCheck className="w-4 h-4" />}
                       {iv.status}
                     </span>
-                    {iv.status === 'Completed' && (
+                    {['Completed', 'Monitoring', 'Verified'].includes(iv.status) && (
                       <div className="text-xs font-mono text-emerald-700 font-semibold mt-1 tabular-nums">
                         -{iv.repeatReductionPct}% repeat ({iv.preventedComplaintsEst} prevented)
                       </div>
@@ -281,7 +308,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                   </div>
                 </div>
 
-                <p className="text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-md p-3.5">
+                <p className="text-sm text-slate-800 leading-relaxed bg-white/75 border border-slate-200 rounded-md p-3.5">
                   {iv.actionPlan}
                 </p>
 
@@ -310,32 +337,78 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                 )}
 
                 {/* Officer Workflow Actions */}
-                <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 flex-1 min-w-[240px]">
-                    <input
-                      type="text"
-                      aria-label={`Field update note for ${iv.id}`}
-                      value={noteInputs[iv.id] || ''}
-                      onChange={(e) =>
-                        setNoteInputs((prev) => ({ ...prev, [iv.id]: e.target.value }))
-                      }
-                      placeholder="Add field verification note..."
-                      className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-md"
-                    />
-                    <button
-                      type="button"
-                      disabled={isBusy || !(noteInputs[iv.id] || '').trim()}
-                      onClick={() => handleTransition(iv, undefined, noteInputs[iv.id])}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-md disabled:opacity-50 whitespace-nowrap"
-                    >
-                      <MessageSquarePlus className="w-3.5 h-3.5" />
-                      Log Note
-                    </button>
-                  </div>
+                {canManage && (
+                  <div className="pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 flex-1 min-w-[240px]">
+                      <input
+                        type="text"
+                        aria-label={`Field update note for ${iv.id}`}
+                        value={noteInputs[iv.id] || ''}
+                        onChange={(e) =>
+                          setNoteInputs((prev) => ({ ...prev, [iv.id]: e.target.value }))
+                        }
+                        placeholder="Add field verification note..."
+                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                      />
+                      <button
+                        type="button"
+                        disabled={isBusy || !(noteInputs[iv.id] || '').trim()}
+                        onClick={() => handleTransition(iv, undefined, noteInputs[iv.id])}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-md disabled:opacity-50 whitespace-nowrap"
+                      >
+                        <MessageSquarePlus className="w-3.5 h-3.5" />
+                        Log Note
+                      </button>
+                    </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {iv.status === 'Awaiting Review' && (
-                      <>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {['Identified', 'Awaiting Review', 'Reopened'].includes(iv.status) && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleTransition(
+                                iv,
+                                'Approved',
+                                'Approved by Administrator for action planning and field mobilization.',
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-indigo-700 text-white rounded-md hover:bg-indigo-800 disabled:opacity-60 whitespace-nowrap"
+                          >
+                            <ClipboardCheck className="w-3.5 h-3.5" />
+                            Approve Plan
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleTransition(
+                                iv,
+                                'In Progress',
+                                'Fast-tracked directly into district field execution.',
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-amber-600 text-white rounded-md hover:bg-amber-700 disabled:opacity-60 whitespace-nowrap"
+                          >
+                            <PlayCircle className="w-3.5 h-3.5" />
+                            Start Action
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleTransition(iv, 'Rejected', 'Rejected during administrative review.')
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium border border-slate-300 text-slate-700 rounded-md hover:bg-slate-100 whitespace-nowrap"
+                          >
+                            <XCircle className="w-3.5 h-3.5" />
+                            Reject
+                          </button>
+                        </>
+                      )}
+
+                      {['Approved', 'Under Investigation', 'Action Planned'].includes(iv.status) && (
                         <button
                           type="button"
                           disabled={isBusy}
@@ -343,69 +416,128 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                             handleTransition(
                               iv,
                               'In Progress',
-                              'Approved by Senior Administrator for district field execution.',
+                              'District engineering / field team mobilized on site.',
                             )
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-blue-700 text-white rounded-md hover:bg-blue-800 disabled:opacity-60 whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-indigo-700 text-white rounded-md hover:bg-indigo-800 whitespace-nowrap"
                         >
                           <PlayCircle className="w-3.5 h-3.5" />
-                          Approve &amp; Start Action
+                          Begin Field Execution
                         </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            handleTransition(iv, 'Dismissed', 'Dismissed during administrative review.')
-                          }
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium border border-slate-300 text-slate-700 rounded-md hover:bg-slate-100 whitespace-nowrap"
-                        >
-                          <XCircle className="w-3.5 h-3.5" />
-                          Dismiss
-                        </button>
-                      </>
-                    )}
+                      )}
 
-                    {iv.status === 'In Progress' && (
-                      <div className="flex items-center gap-2">
-                        <label
-                          htmlFor={`post-count-${iv.id}`}
-                          className="text-xs text-slate-600 whitespace-nowrap"
-                        >
-                          Post-Action Weekly:
-                        </label>
-                        <input
-                          id={`post-count-${iv.id}`}
-                          type="number"
-                          min={0}
-                          max={100}
-                          value={postCounts[iv.id] ?? 0}
-                          onChange={(e) =>
-                            setPostCounts((prev) => ({
-                              ...prev,
-                              [iv.id]: Number(e.target.value),
-                            }))
-                          }
-                          className="w-16 px-2 py-1 text-xs font-mono border border-slate-300 rounded"
-                        />
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            handleTransition(
-                              iv,
-                              'Completed',
-                              `Intervention verified complete; post-action weekly complaints measured at ${postCounts[iv.id] ?? 0}.`,
-                            )
-                          }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-emerald-700 text-white rounded-md hover:bg-emerald-800 disabled:opacity-60 whitespace-nowrap"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Mark Completed &amp; Measure Impact
-                        </button>
-                      </div>
-                    )}
+                      {iv.status === 'In Progress' && (
+                        <div className="flex items-center gap-2">
+                          <label
+                            htmlFor={`post-count-${iv.id}`}
+                            className="text-xs text-slate-600 whitespace-nowrap"
+                          >
+                            Post-Action Weekly:
+                          </label>
+                          <input
+                            id={`post-count-${iv.id}`}
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={postCounts[iv.id] ?? 0}
+                            onChange={(e) =>
+                              setPostCounts((prev) => ({
+                                ...prev,
+                                [iv.id]: Number(e.target.value),
+                              }))
+                            }
+                            className="w-16 px-2 py-1 text-xs font-mono bg-white border border-slate-300 rounded"
+                          />
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleTransition(
+                                iv,
+                                'Completed',
+                                `Intervention completed; post-action weekly complaints measured at ${postCounts[iv.id] ?? 0}.`,
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-emerald-700 text-white rounded-md hover:bg-emerald-800 disabled:opacity-60 whitespace-nowrap"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Mark Completed
+                          </button>
+                        </div>
+                      )}
+
+                      {iv.status === 'Completed' && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleTransition(
+                                iv,
+                                'Monitoring',
+                                'Placed into 14-day post-action repeat-complaint monitoring window.',
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-indigo-700 text-white rounded-md hover:bg-indigo-800 whitespace-nowrap"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            Monitor 14 Days
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleTransition(
+                                iv,
+                                'Verified',
+                                'Verified sustained complaint reduction and zero recurrence.',
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-emerald-700 text-white rounded-md hover:bg-emerald-800 whitespace-nowrap"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Verify Impact
+                          </button>
+                        </>
+                      )}
+
+                      {iv.status === 'Monitoring' && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleTransition(
+                                iv,
+                                'Verified',
+                                'Monitoring period passed with confirmed reduction in repeat filings.',
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-emerald-700 text-white rounded-md hover:bg-emerald-800 whitespace-nowrap"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Confirm Verified
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              handleTransition(
+                                iv,
+                                'Reopened',
+                                'Post-intervention repeat complaints detected; reopened for corrective action.',
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium border border-red-300 text-red-700 rounded-md hover:bg-red-50 whitespace-nowrap"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            Reopen
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
               </article>
             );
           })}

@@ -3,7 +3,9 @@ import {
   AlertTriangle,
   ArrowUpRight,
   CheckCircle2,
+  ClipboardCheck,
   GitBranch,
+  HelpCircle,
   Loader2,
   ShieldPlus,
   Sparkles,
@@ -22,25 +24,39 @@ import {
   fetchClusterDetail,
   fetchClusters,
   synthesizeClusterRootCauseApi,
+  verifyClusterHypothesisApi,
 } from '../api';
 import type {
   ComplaintRecord,
   GrievanceCluster,
   PreventiveIntervention,
+  VerificationStatus,
 } from '../types';
 
 interface ClustersViewProps {
   selectedClusterId?: string | null;
   departments: string[];
   districts: string[];
+  canVerify: boolean;
   onDataMutated: () => void;
   onNavigateToInterventions: (statusFilter?: string) => void;
 }
+
+const VERIFICATION_STATUS_STYLE: Record<string, string> = {
+  Confirmed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  Verified: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  'Partially Confirmed': 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  'Further Investigation Required': 'bg-amber-50 text-amber-800 border-amber-200',
+  'Under Verification': 'bg-amber-50 text-amber-800 border-amber-200',
+  Rejected: 'bg-red-50 text-red-800 border-red-200',
+  'Awaiting Review': 'bg-slate-100 text-slate-700 border-slate-200',
+};
 
 export const ClustersView: React.FC<ClustersViewProps> = ({
   selectedClusterId,
   departments,
   districts,
+  canVerify,
   onDataMutated,
   onNavigateToInterventions,
 }) => {
@@ -60,6 +76,12 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
   const [synthesizing, setSynthesizing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+
+  // Officer Hypothesis Verification Form (Module 5 & 11)
+  const [verifyStatus, setVerifyStatus] = useState<VerificationStatus>('Confirmed');
+  const [verifyComment, setVerifyComment] = useState('');
+  const [verifyEvidence, setVerifyEvidence] = useState('');
+  const [verifying, setVerifying] = useState(false);
 
   // Promote to Intervention inline form state
   const [promoteOpen, setPromoteOpen] = useState(false);
@@ -123,7 +145,7 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
   }, [activeId]);
 
   const handleRunRootCause = async () => {
-    if (!detail) return;
+    if (!detail || !canVerify) return;
     setSynthesizing(true);
     setActionError(null);
     setActionNotice(null);
@@ -134,7 +156,7 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
         prev.map((c) => (c.id === res.cluster.id ? res.cluster : c)),
       );
       setIvPlan(res.cluster.recommendedAction);
-      setActionNotice('Root-cause diagnosis refreshed from constituent bilingual grievances.');
+      setActionNotice('Root-cause hypothesis refreshed with updated confidence and missing-evidence check.');
       onDataMutated();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Root-cause synthesis failed.');
@@ -143,9 +165,36 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
     }
   };
 
+  const handleVerifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detail || !canVerify) return;
+    setVerifying(true);
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      const res = await verifyClusterHypothesisApi(detail.cluster.id, {
+        status: verifyStatus,
+        comment: verifyComment.trim(),
+        evidenceNote: verifyEvidence.trim() || undefined,
+      });
+      setDetail((prev) => (prev ? { ...prev, cluster: res.cluster } : prev));
+      setClusters((prev) =>
+        prev.map((c) => (c.id === res.cluster.id ? res.cluster : c)),
+      );
+      setVerifyComment('');
+      setVerifyEvidence('');
+      setActionNotice(`Officer verification recorded: ${res.cluster.verificationStatus}.`);
+      onDataMutated();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to save verification decision.');
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   const handlePromoteIntervention = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!detail) return;
+    if (!detail || !canVerify) return;
     setPromoting(true);
     setActionError(null);
     try {
@@ -174,10 +223,10 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
       <section className="glass-surface rounded-xl p-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">
-            Recurring Problem Clusters &amp; Root-Cause Analysis
+            Recurring Problem Clusters &amp; Root-Cause Intelligence
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Groups semantically related Hindi &amp; English complaints to expose systemic infrastructure and service-delivery failures
+          <p className="text-xs text-slate-600 mt-0.5">
+            Separates observed citizen facts from AI root-cause hypotheses until verified by a designated officer
           </p>
         </div>
 
@@ -190,7 +239,7 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
               id="cl-dist"
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value)}
-              className="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-md"
+              className="px-3 py-2 text-xs bg-white/80 border border-slate-300 rounded-md"
             >
               <option value="All">All Districts</option>
               {districts.map((d) => (
@@ -208,7 +257,7 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
               id="cl-dept"
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-md"
+              className="px-3 py-2 text-xs bg-white/80 border border-slate-300 rounded-md"
             >
               <option value="All">All Departments</option>
               {departments.map((d) => (
@@ -226,7 +275,7 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
         <div className="lg:col-span-5 glass-surface rounded-xl divide-y divide-slate-200/80 overflow-hidden">
           <div className="px-4 py-3 bg-white/60 text-xs font-semibold text-slate-600 flex items-center justify-between">
             <span>Detected Grievance Clusters ({clusters.length})</span>
-            <span>Repeat Rate &amp; Z-Score</span>
+            <span>Verification &amp; Repeat Rate</span>
           </div>
 
           {loadingList ? (
@@ -238,13 +287,14 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
           ) : (
             clusters.map((cl) => {
               const selected = cl.id === activeId;
+              const vStatus = cl.verificationStatus || 'Awaiting Review';
               return (
                 <button
                   key={cl.id}
                   type="button"
                   onClick={() => setActiveId(cl.id)}
                   className={`w-full p-4 text-left transition-colors ${
-                    selected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                    selected ? 'bg-indigo-50/75' : 'hover:bg-white/60'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -252,19 +302,15 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
                       {cl.id} &middot; {cl.district}
                     </span>
                     <span
-                      className={`text-[11px] font-semibold ${
-                        cl.status === 'Stabilized'
-                          ? 'text-emerald-700'
-                          : cl.severity === 'Critical'
-                            ? 'text-red-700'
-                            : 'text-amber-700'
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${
+                        VERIFICATION_STATUS_STYLE[vStatus] || 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}
                     >
-                      {cl.status}
+                      {vStatus}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-semibold text-slate-900 mt-1 leading-snug">
+                  <h3 className="text-sm font-semibold text-slate-900 mt-1.5 leading-snug">
                     {cl.title}
                   </h3>
 
@@ -288,11 +334,11 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
           )}
         </div>
 
-        {/* Cluster Deep Root-Cause Workbench */}
+        {/* Cluster Deep Root-Cause & Verification Workbench */}
         <div className="lg:col-span-7 glass-surface rounded-xl p-6 space-y-6">
           {loadingDetail || !detail ? (
             <div className="py-12 text-center text-sm text-slate-500">
-              Select a cluster to inspect systemic root causes and constituent complaints.
+              Select a cluster to inspect observed facts, AI root-cause hypotheses, and verification steps.
             </div>
           ) : (
             <>
@@ -305,32 +351,46 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
                   <h3 className="text-lg font-semibold text-slate-900 mt-1">
                     {detail.cluster.title}
                   </h3>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                    <span
+                      className={`font-semibold px-2 py-0.5 rounded border ${
+                        VERIFICATION_STATUS_STYLE[detail.cluster.verificationStatus || 'Awaiting Review']
+                      }`}
+                    >
+                      Verification: {detail.cluster.verificationStatus || 'Awaiting Review'}
+                    </span>
+                    <span className="font-mono text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">
+                      Confidence: {detail.cluster.confidenceLevel || 'Medium'}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={synthesizing}
-                    onClick={handleRunRootCause}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#0B192C] text-white rounded-md hover:bg-slate-800 disabled:opacity-60 whitespace-nowrap"
-                  >
-                    {synthesizing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
-                    )}
-                    {synthesizing ? 'Synthesizing...' : 'Run Gemini Root-Cause Analysis'}
-                  </button>
+                {canVerify && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={synthesizing}
+                      onClick={handleRunRootCause}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-indigo-950 text-white rounded-md hover:bg-indigo-900 disabled:opacity-60 whitespace-nowrap"
+                    >
+                      {synthesizing ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-3.5 h-3.5" />
+                      )}
+                      {synthesizing ? 'Synthesizing...' : 'Refresh AI Hypothesis'}
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setPromoteOpen((v) => !v)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-blue-700 text-white rounded-md hover:bg-blue-800 whitespace-nowrap"
-                  >
-                    <ShieldPlus className="w-3.5 h-3.5" />
-                    Recommend Preventive Action
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => setPromoteOpen((v) => !v)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-indigo-700 text-white rounded-md hover:bg-indigo-800 whitespace-nowrap"
+                    >
+                      <ShieldPlus className="w-3.5 h-3.5" />
+                      Recommend Preventive Action
+                    </button>
+                  </div>
+                )}
               </div>
 
               {actionError && (
@@ -359,7 +419,7 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
               {promoteOpen && (
                 <form
                   onSubmit={handlePromoteIntervention}
-                  className="bg-slate-50 border border-slate-200 rounded-md p-4 space-y-3"
+                  className="bg-white/80 border border-slate-200 rounded-md p-4 space-y-3"
                 >
                   <div className="text-xs font-semibold text-slate-900">
                     Create Preventive Intervention Proposal
@@ -416,7 +476,7 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
                     <button
                       type="submit"
                       disabled={promoting}
-                      className="px-3 py-1.5 text-xs font-medium bg-blue-700 text-white rounded hover:bg-blue-800 disabled:opacity-60"
+                      className="px-3 py-1.5 text-xs font-medium bg-indigo-700 text-white rounded hover:bg-indigo-800 disabled:opacity-60"
                     >
                       {promoting ? 'Submitting...' : 'Submit to Awaiting Review'}
                     </button>
@@ -424,31 +484,182 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
                 </form>
               )}
 
-              {/* Root-Cause Summary & Evidence */}
-              <div className="space-y-4">
-                <div className="bg-slate-50 border border-slate-200 rounded-md p-4">
-                  <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                    <GitBranch className="w-3.5 h-3.5 text-blue-700" />
-                    Detected Systemic Root Cause &middot; {detail.cluster.affectedInfrastructure}
+              {/* Observed Facts vs AI Patterns vs Root-Cause Hypothesis */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-white/70 border border-slate-200 rounded-md p-4">
+                  <div className="text-xs font-semibold text-slate-800 mb-2">
+                    1. Observed Facts (From Records)
                   </div>
-                  <p className="text-sm text-slate-900 mt-1.5 leading-relaxed">
-                    {detail.cluster.rootCauseSummary}
-                  </p>
-                  <ul className="mt-3 space-y-1.5 text-xs text-slate-700 list-disc pl-4">
-                    {detail.cluster.rootCauseEvidence.map((ev, i) => (
-                      <li key={i}>{ev}</li>
+                  <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                    {(detail.cluster.observedFacts || detail.cluster.rootCauseEvidence).map((fact, i) => (
+                      <li key={i}>{fact}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="border border-blue-200 bg-blue-50/40 rounded-md p-4">
-                  <div className="text-xs font-semibold text-blue-900">
-                    Evidence-Backed Preventive Recommendation
+                <div className="bg-indigo-50/50 border border-indigo-200 rounded-md p-4">
+                  <div className="text-xs font-semibold text-indigo-900 mb-2">
+                    2. AI-Detected Correlation Patterns
                   </div>
-                  <p className="text-sm text-slate-900 mt-1 leading-relaxed">
-                    {detail.cluster.recommendedAction}
-                  </p>
+                  <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                    {(detail.cluster.aiDetectedPatterns || detail.cluster.rootCauseEvidence).map((pat, i) => (
+                      <li key={i}>{pat}</li>
+                    ))}
+                  </ul>
                 </div>
+              </div>
+
+              {/* AI Root-Cause Hypothesis + Confidence + Missing Evidence */}
+              <div className="bg-white/75 border border-slate-200 rounded-md p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                    <GitBranch className="w-3.5 h-3.5 text-indigo-700" />
+                    3. AI Root-Cause Hypothesis (Requires Officer Verification) &middot;{' '}
+                    {detail.cluster.affectedInfrastructure}
+                  </div>
+                </div>
+                <p className="text-sm text-slate-900 leading-relaxed">
+                  {detail.cluster.rootCauseSummary}
+                </p>
+                {detail.cluster.confidenceExplanation && (
+                  <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded p-2.5">
+                    <strong>Confidence Rationale ({detail.cluster.confidenceLevel}):</strong>{' '}
+                    {detail.cluster.confidenceExplanation}
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs">
+                  {detail.cluster.alternativeExplanations &&
+                    detail.cluster.alternativeExplanations.length > 0 && (
+                      <div className="bg-amber-50/60 border border-amber-200 rounded p-3">
+                        <div className="font-semibold text-amber-900 flex items-center gap-1 mb-1">
+                          <HelpCircle className="w-3.5 h-3.5" />
+                          Alternative Explanations to Rule Out
+                        </div>
+                        <ul className="list-disc pl-4 space-y-1 text-slate-700">
+                          {detail.cluster.alternativeExplanations.map((alt, idx) => (
+                            <li key={idx}>{alt}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                  {detail.cluster.missingEvidence && detail.cluster.missingEvidence.length > 0 && (
+                    <div className="bg-slate-50 border border-slate-200 rounded p-3">
+                      <div className="font-semibold text-slate-800 mb-1">
+                        Missing Evidence &amp; Verification Steps
+                      </div>
+                      <ul className="list-disc pl-4 space-y-1 text-slate-700">
+                        {detail.cluster.missingEvidence.map((me, idx) => (
+                          <li key={idx}>{me}</li>
+                        ))}
+                        {detail.cluster.verificationSteps?.map((step, idx) => (
+                          <li key={`vs-${idx}`} className="text-indigo-800">
+                            {step}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Officer Verification Workflow Form (Module 5 & 11) */}
+              <div className="border border-indigo-200 bg-indigo-50/40 rounded-md p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-indigo-950 flex items-center gap-1.5">
+                    <ClipboardCheck className="w-4 h-4 text-indigo-700" />
+                    Officer Root-Cause Verification Workflow
+                  </div>
+                  <span className="text-[11px] text-indigo-800 font-medium">
+                    Current: {detail.cluster.verificationStatus || 'Awaiting Review'}
+                  </span>
+                </div>
+
+                {canVerify ? (
+                  <form onSubmit={handleVerifySubmit} className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="ver-status" className="block text-[11px] font-medium text-slate-700 mb-1">
+                          Verification Determination
+                        </label>
+                        <select
+                          id="ver-status"
+                          value={verifyStatus}
+                          onChange={(e) => setVerifyStatus(e.target.value as VerificationStatus)}
+                          className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded"
+                        >
+                          <option value="Confirmed">Confirmed (Field Verified)</option>
+                          <option value="Partially Confirmed">Partially Confirmed</option>
+                          <option value="Further Investigation Required">Further Investigation Required</option>
+                          <option value="Rejected">Rejected (Incorrect Hypothesis)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="ver-evidence" className="block text-[11px] font-medium text-slate-700 mb-1">
+                          Field Evidence / Inspection Ref (Optional)
+                        </label>
+                        <input
+                          id="ver-evidence"
+                          type="text"
+                          value={verifyEvidence}
+                          onChange={(e) => setVerifyEvidence(e.target.value)}
+                          placeholder="e.g., Sub-engineer site log #44 / Pressure gauge test"
+                          className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="ver-comment" className="block text-[11px] font-medium text-slate-700 mb-1">
+                        Officer Verification Remarks *
+                      </label>
+                      <input
+                        id="ver-comment"
+                        type="text"
+                        required
+                        minLength={4}
+                        value={verifyComment}
+                        onChange={(e) => setVerifyComment(e.target.value)}
+                        placeholder="Record verification findings distinguishing root cause from surface symptoms..."
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded"
+                      />
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={verifying}
+                        className="px-3.5 py-1.5 text-xs font-medium bg-indigo-700 text-white rounded hover:bg-indigo-800 disabled:opacity-60"
+                      >
+                        {verifying ? 'Saving Verification...' : 'Record Officer Verification'}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <p className="text-xs text-slate-600">
+                    Read-only role active: verification updates require District Officer or Administrator access.
+                  </p>
+                )}
+
+                {detail.cluster.verificationHistory && detail.cluster.verificationHistory.length > 0 && (
+                  <div className="pt-2 border-t border-indigo-200/70 space-y-1.5">
+                    <div className="text-[11px] font-semibold text-slate-700">
+                      Verification Audit Trail
+                    </div>
+                    {detail.cluster.verificationHistory.map((vh) => (
+                      <div key={vh.id} className="text-xs bg-white/80 border border-slate-200 rounded p-2">
+                        <div className="flex items-center justify-between text-[11px] text-slate-500">
+                          <span className="font-semibold text-slate-800">
+                            {vh.officerName} ({vh.officerRole})
+                          </span>
+                          <span className="font-mono">
+                            {vh.previousStatus} &rarr; {vh.newStatus}
+                          </span>
+                        </div>
+                        <div className="text-slate-700 mt-0.5">{vh.comment}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Weekly Velocity Chart */}
@@ -456,14 +667,14 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
                 <h4 className="text-xs font-semibold text-slate-700 mb-2">
                   Cluster Weekly Filing &amp; Repeat Trajectory
                 </h4>
-                <div className="h-44 w-full border border-slate-200 rounded-md p-3">
+                <div className="h-44 w-full border border-slate-200 bg-white/60 rounded-md p-3">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={detail.cluster.weeklyTrend}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                       <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#64748b' }} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
                       <Tooltip />
-                      <Bar dataKey="count" name="Total Complaints" fill="#1d4ed8" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="count" name="Total Complaints" fill="#3730a3" radius={[3, 3, 0, 0]} />
                       <Bar dataKey="repeatCount" name="Repeat Filings" fill="#dc2626" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -480,7 +691,7 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateToInterventions()}
-                      className="text-xs font-medium text-blue-700 inline-flex items-center gap-1 hover:underline"
+                      className="text-xs font-medium text-indigo-700 inline-flex items-center gap-1 hover:underline"
                     >
                       Track Interventions <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
@@ -489,10 +700,10 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
                     {detail.interventions.map((iv) => (
                       <div
                         key={iv.id}
-                        className="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded border border-slate-200"
+                        className="flex items-center justify-between text-xs bg-white/80 px-3 py-2 rounded border border-slate-200"
                       >
                         <span className="font-medium text-slate-900">{iv.title}</span>
-                        <span className="font-semibold text-blue-700 shrink-0 ml-2">
+                        <span className="font-semibold text-indigo-700 shrink-0 ml-2">
                           {iv.status}
                         </span>
                       </div>
@@ -506,8 +717,8 @@ export const ClustersView: React.FC<ClustersViewProps> = ({
                 <h4 className="text-xs font-semibold text-slate-700 mb-2">
                   Constituent Hindi &amp; English Complaints ({detail.complaints.length})
                 </h4>
-                <div className="divide-y divide-slate-200 border border-slate-200 rounded-md">
-                  {detail.complaints.map((c) => (
+                <div className="divide-y divide-slate-200 border border-slate-200 rounded-md bg-white/70">
+                  {detail.complaints.slice(0, 12).map((c) => (
                     <div key={c.id} className="p-3 text-xs space-y-1">
                       <div className="flex items-center justify-between text-slate-500">
                         <span className="font-mono font-semibold text-slate-800">

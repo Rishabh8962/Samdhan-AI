@@ -10,11 +10,65 @@ export type ClusterStatus =
   | 'Intervention Active'
   | 'Stabilized';
 
-export type InterventionStatus =
+export type VerificationStatus =
   | 'Awaiting Review'
+  | 'Confirmed'
+  | 'Partially Confirmed'
+  | 'Rejected'
+  | 'Further Investigation Required'
+  | 'Under Verification'
+  | 'Verified';
+
+export type InterventionStatus =
+  | 'Identified'
+  | 'Awaiting Review'
+  | 'Approved'
+  | 'Under Investigation'
+  | 'Action Planned'
   | 'In Progress'
   | 'Completed'
+  | 'Monitoring'
+  | 'Verified'
+  | 'Reopened'
+  | 'Rejected'
   | 'Dismissed';
+
+export type UserRole =
+  | 'Super Administrator'
+  | 'State Administrator'
+  | 'Department Administrator'
+  | 'District Officer'
+  | 'Data Analyst'
+  | 'Auditor';
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  departmentScope: string;
+  districtScope: string;
+  active: boolean;
+  createdAt: string;
+  passwordHash?: string;
+}
+
+export interface AuthSession {
+  token: string;
+  user: Omit<UserAccount, 'passwordHash'>;
+  expiresAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  timestamp: string;
+  actorEmail: string;
+  actorRole: string;
+  action: string;
+  resource: string;
+  outcome: 'ALLOWED' | 'DENIED' | 'ERROR';
+  details: string;
+}
 
 export interface ExtractedEntities {
   infrastructureAsset: string;
@@ -22,6 +76,39 @@ export interface ExtractedEntities {
   locationDetail: string;
   recurringSignal: boolean;
   mentionedDates: string[];
+}
+
+export interface ReopeningEvent {
+  date: string;
+  reason: string;
+  previousClosureNote: string;
+}
+
+export type ResolutionQualityFlag =
+  | 'Effective'
+  | 'Needs Review'
+  | 'Potentially Ineffective'
+  | 'Unverified Closure'
+  | 'Not Yet Closed';
+
+export interface ResolutionQualityAssessment {
+  complaintId: string;
+  helplineRef: string;
+  district: string;
+  department: string;
+  category: string;
+  score: number; // 0-100
+  flag: ResolutionQualityFlag;
+  closureDate?: string;
+  resolutionDescription?: string;
+  reopenCount: number;
+  subsequentSimilarCount: number;
+  daysBetweenClosureAndRecurrence?: number;
+  factors: string[];
+  methodologyNote: string;
+  officerReviewNote?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
 }
 
 export interface ComplaintRecord {
@@ -33,6 +120,7 @@ export interface ComplaintRecord {
   villageOrLocality: string;
   department: string;
   category: string;
+  subcategory?: string;
   service: string;
   language: LanguageCode;
   originalText: string;
@@ -50,12 +138,30 @@ export interface ComplaintRecord {
   semanticConceptTags: string[];
   embedding?: number[];
   isDemonstrationData?: boolean;
+  analysisMode?: 'gemini-live' | 'bilingual-local-fallback' | 'seeded-demo';
+  closedAt?: string;
+  resolutionDescription?: string;
+  reopeningHistory?: ReopeningEvent[];
+  inspectionEvidenceAttached?: boolean;
+  resolutionQualityScore?: number;
+  resolutionQualityFlag?: ResolutionQualityFlag;
 }
 
 export interface WeeklyClusterPoint {
   week: string;
   count: number;
   repeatCount: number;
+}
+
+export interface VerificationRecord {
+  id: string;
+  timestamp: string;
+  officerName: string;
+  officerRole: string;
+  previousStatus: VerificationStatus;
+  newStatus: VerificationStatus;
+  comment: string;
+  evidenceNote?: string;
 }
 
 export interface GrievanceCluster {
@@ -80,6 +186,16 @@ export interface GrievanceCluster {
   lastReportedAt: string;
   weeklyTrend: WeeklyClusterPoint[];
   aiAnalyzedAt?: string;
+  // Module 5 & 11 Explainability & Verification Fields
+  confidenceLevel?: 'High' | 'Medium' | 'Low';
+  confidenceExplanation?: string;
+  alternativeExplanations?: string[];
+  missingEvidence?: string[];
+  verificationSteps?: string[];
+  verificationStatus?: VerificationStatus;
+  verificationHistory?: VerificationRecord[];
+  observedFacts?: string[];
+  aiDetectedPatterns?: string[];
 }
 
 export interface FieldNote {
@@ -104,11 +220,43 @@ export interface PreventiveIntervention {
   createdAt: string;
   startedAt?: string;
   completedAt?: string;
+  deadline?: string;
+  monitoringPeriodDays?: number;
+  verificationMethod?: string;
+  expectedOutcome?: string;
   fieldNotes: FieldNote[];
   baselineWeeklyComplaints: number;
   postInterventionWeeklyComplaints: number;
   repeatReductionPct: number;
   preventedComplaintsEst: number;
+}
+
+export interface TaxonomyEntry {
+  id: string;
+  version: string;
+  department: string;
+  service: string;
+  category: string;
+  subcategory: string;
+  complaintType: string;
+  possibleRootCauses: string[];
+  legacyAliases: string[];
+  updatedAt: string;
+}
+
+export interface ImportJobRecord {
+  id: string;
+  fileName: string;
+  format: 'CSV' | 'JSON';
+  importedAt: string;
+  importedBy: string;
+  totalRows: number;
+  acceptedRows: number;
+  duplicateRows: number;
+  rejectedRows: number;
+  piiRedactedCount: number;
+  status: 'Completed' | 'Completed with Warnings' | 'Failed';
+  errors: string[];
 }
 
 export interface DistrictHotspotMetric {
@@ -161,11 +309,12 @@ export interface DepartmentMetric {
   repeatRate: number;
   activeInterventions: number;
   resolvedRate: number;
+  ineffectiveClosureCount?: number;
 }
 
 export interface IntelligenceAlert {
   id: string;
-  type: 'anomaly' | 'repeat_cluster' | 'intervention_impact';
+  type: 'anomaly' | 'repeat_cluster' | 'intervention_impact' | 'resolution_quality';
   severity: SeverityLevel;
   title: string;
   description: string;
@@ -173,6 +322,10 @@ export interface IntelligenceAlert {
   department: string;
   timestamp: string;
   clusterId?: string;
+  methodology?: string;
+  confidenceNote?: string;
+  suggestedInvestigation?: string;
+  reviewStatus?: string;
 }
 
 export interface DashboardKPIs {
@@ -181,11 +334,14 @@ export interface DashboardKPIs {
   repeatComplaintPercentage: number;
   repeatComplaintsCount: number;
   potentialRootCausesCount: number;
+  verifiedRootCausesCount: number;
   emergingHotspotsCount: number;
   highPriorityUnresolvedCount: number;
+  resolutionQualityWarningsCount: number;
   recommendationsAwaitingReview: number;
   preventiveActionsInProgress: number;
   completedInterventions: number;
+  interventionsAwaitingVerification: number;
   avgRepeatReductionPct: number;
 }
 
@@ -217,17 +373,26 @@ export interface ComplaintFilterParams {
   dateFrom?: string;
   dateTo?: string;
   clusterId?: string;
+  sortBy?: 'date_desc' | 'date_asc' | 'repeat_desc' | 'severity_desc';
+  page?: number;
+  pageSize?: number;
 }
 
 export interface RelatedComplaintMatch {
   complaint: ComplaintRecord;
   similarityPct: number;
   matchReason: string;
+  sharedCharacteristics?: string[];
+  locationRelationship?: string;
+  timeRelationship?: string;
+  serviceRelationship?: string;
+  confidenceNote?: string;
 }
 
 export interface ComplaintDetailResponse {
   complaint: ComplaintRecord;
   cluster: GrievanceCluster | null;
+  resolutionAssessment: ResolutionQualityAssessment;
   relatedComplaints: RelatedComplaintMatch[];
 }
 
@@ -235,4 +400,47 @@ export interface SemanticSearchResultItem {
   complaint: ComplaintRecord;
   similarityPct: number;
   matchMode: 'gemini-embedding' | 'hybrid-semantic';
+}
+
+export interface AnalyticsEvaluationResponse {
+  dataDisclaimer: string;
+  aiEvaluation: {
+    observationPeriod: string;
+    sampleSize: number;
+    classificationPrecision: number;
+    classificationRecall: number;
+    classificationF1: number;
+    duplicateDetectionPrecision: number;
+    duplicateDetectionRecall: number;
+    rootCauseAcceptanceRate: number;
+    falsePositiveRate: number;
+    falseNegativeRate: number;
+    byLanguage: Array<{
+      language: string;
+      sampleCount: number;
+      precision: number;
+      recall: number;
+      f1: number;
+    }>;
+  };
+  operationalEvaluation: {
+    totalComplaintsAnalyzed: number;
+    recurringClustersDetected: number;
+    repeatComplaintRate: number;
+    verifiedRootCauses: number;
+    avgDetectionLatencyHours: number;
+    interventionApprovalRate: number;
+    interventionCompletionRate: number;
+    reopenedInterventionRate: number;
+    postInterventionRepeatReductionPct: number;
+    resolutionQualityAvgScore: number;
+    ineffectiveClosuresFlagged: number;
+  };
+  pilotStages: Array<{
+    stage: string;
+    title: string;
+    status: 'Completed' | 'Active (Demo Shadow Mode)' | 'Planned';
+    scope: string;
+    summary: string;
+  }>;
 }
