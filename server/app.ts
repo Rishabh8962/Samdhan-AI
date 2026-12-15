@@ -5,18 +5,25 @@ import {
   apiRateLimiter,
   createAuditEntry,
   extractBearerUser,
+  getFailedLogins,
   hashPassword,
+  listActiveSessions,
+  recordFailedLogin,
   requirePermission,
+  revokeSessionById,
   signSessionToken,
   verifyPassword,
   type AuthenticatedRequest,
 } from './auth';
+import { queryGovernanceCopilot } from './copilotService';
+import { processUploadedDocument } from './documentService';
 import {
   analyzeMultilingualComplaint,
   embedTextsWithGemini,
   hasLiveGeminiKey,
   synthesizeClusterRootCause,
 } from './geminiService';
+import { buildKnowledgeGraph } from './graphEngine';
 import {
   analyzeResolutionQualityBatch,
   assessResolutionQuality,
@@ -31,7 +38,15 @@ import {
   maskPII,
   parseCsvRows,
 } from './intelligenceEngine';
+import { buildDigitalTwinPayload } from './mpBoundariesGeoJson';
 import { analyzeComplaintLocally } from './nlpFallback';
+import {
+  buildDepartmentScorecards,
+  buildPredictiveAnalytics,
+  buildPublicTransparencyData,
+  publicTransparencyToCsv,
+  runWhatIfSimulation,
+} from './predictiveEngine';
 import {
   appendAuditLog,
   ingestAnalyzedComplaint,
@@ -40,25 +55,31 @@ import {
   updateInterventionRecord,
   verifyClusterHypothesis,
 } from './store';
+import {
+  evaluateWorkflowsForComplaint,
+  simulateRuleAgainstCorpus,
+} from './workflowEngine';
 import type {
   ComplaintRecord,
   ImportJobRecord,
   PreventiveIntervention,
+  SecurityOverviewResponse,
   SemanticSearchResultItem,
   TaxonomyEntry,
   UserAccount,
   UserRole,
+  WorkflowRule,
 } from '../src/types';
 
 export function createApp() {
   const app = express();
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '5mb' }));
 
-  // Baseline security headers
+  // Baseline security headers (allow same-origin mic only when user initiates voice input)
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
     next();
   });
 
@@ -121,7 +142,7 @@ export function createApp() {
       ...safeUser,
       districtScope: parsed.data.districtScope || safeUser.districtScope,
     };
-    const { token, expiresAt } = signSessionToken(scopedUser);
+    const { token, expiresAt } = signSessionToken(scopedUser, { isDemoSession: true });
 
     recordAudit(
       createAuditEntry(
@@ -154,6 +175,7 @@ export function createApp() {
       (u) => u.email.toLowerCase() === parsed.data.email.toLowerCase() && u.active,
     );
     if (!user) {
+      recordFailedLogin(parsed.data.email, 'Unknown or inactive officer email', req.ip || '127.0.0.1');
       recordAudit(
         createAuditEntry(
           parsed.data.email,
@@ -185,6 +207,7 @@ export function createApp() {
     }
 
     if (!valid) {
+      recordFailedLogin(user.email, 'Invalid passcode supplied', req.ip || '127.0.0.1');
       recordAudit(
         createAuditEntry(
           user.email,
@@ -204,7 +227,7 @@ export function createApp() {
       ...safeUser,
       districtScope: parsed.data.districtScope || safeUser.districtScope,
     };
-    const { token, expiresAt } = signSessionToken(scopedUser);
+    const { token, expiresAt } = signSessionToken(scopedUser, { isDemoSession: false });
 
     recordAudit(
       createAuditEntry(
@@ -218,6 +241,24 @@ export function createApp() {
     );
 
     res.json({ token, user: scopedUser, expiresAt });
+  });
+
+  app.post('/api/auth/logout', (req: AuthenticatedRequest, res) => {
+    const authUser = extractBearerUser(req);
+    if (authUser?.sid) {
+      revokeSessionById(authUser.sid);
+      recordAudit(
+        createAuditEntry(
+          authUser.email,
+          authUser.role,
+          'auth:logout',
+          authUser.sid,
+          'ALLOWED',
+          'Officer explicitly signed out and revoked Bearer session.',
+        ),
+      );
+    }
+    res.json({ ok: true });
   });
 
   app.get('/api/auth/me', (req: AuthenticatedRequest, res) => {
@@ -600,6 +641,21 @@ export function createApp() {
 
         const result = ingestAnalyzedComplaint(newComplaint);
 
+        // Evaluate automated escalation workflow rules on newly ingested grievance
+        const latestDb = loadDatabase();
+        const triggeredLogs = evaluateWorkflowsForComplaint(
+          result.complaint,
+          latestDb.workflows,
+          req.authUser!.email,
+        );
+        if (triggeredLogs.length > 0) {
+          latestDb.workflowExecutions.unshift(...triggeredLogs);
+          if (latestDb.workflowExecutions.length > 200) {
+            latestDb.workflowExecutions.length = 200;
+          }
+          saveDatabase(latestDb);
+        }
+
         recordAudit(
           createAuditEntry(
             req.authUser!.email,
@@ -607,7 +663,9 @@ export function createApp() {
             'complaint:ingest',
             newComplaint.helplineRef,
             'ALLOWED',
-            `Analyzed (${analyzed.analysisMode}) and clustered into ${result.cluster?.id || 'standalone'}.`,
+            `Analyzed (${analyzed.analysisMode}) and clustered into ${result.cluster?.id || 'standalone'}.${
+              triggeredLogs.length > 0 ? ` Triggered ${triggeredLogs.length} workflow rule(s).` : ''
+            }`,
           ),
         );
 
@@ -616,6 +674,7 @@ export function createApp() {
           complaint: cleanComplaint,
           cluster: result.cluster,
           relatedCount: result.relatedCount,
+          triggeredWorkflows: triggeredLogs.length,
         });
       } catch (err) {
         const message =
@@ -1248,6 +1307,486 @@ export function createApp() {
     (_req, res) => {
       const db = loadDatabase();
       res.json({ logs: db.auditLogs.slice(0, 120) });
+    },
+  );
+
+  // ---------------------------------------------------------------------------
+  // SAMADHAN AI 2.0 MODULES (Copilot, Digital Twin, Forecasts, Graph, Docs, Workflows, Scorecards, What-If, Public, Security)
+  // ---------------------------------------------------------------------------
+
+  // Module 2: AI Governance Copilot (authorized DB scope + Gemini Interactions API + deterministic synthesis)
+  app.post(
+    '/api/copilot/query',
+    requirePermission('read:all', recordAudit),
+    async (req: AuthenticatedRequest, res) => {
+      const schema = z.object({
+        query: z.string().min(2, 'Please ask a question of at least 2 characters.'),
+        language: z.enum(['en', 'hi']).optional(),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid Copilot query.' });
+        return;
+      }
+
+      const db = loadDatabase();
+      const response = await queryGovernanceCopilot(
+        parsed.data.query.trim(),
+        {
+          complaints: db.complaints,
+          clusters: db.clusters,
+          interventions: db.interventions,
+        },
+        {
+          role: req.authUser!.role,
+          districtScope: req.authUser!.districtScope,
+          departmentScope: req.authUser!.departmentScope,
+        },
+        parsed.data.language,
+      );
+
+      recordAudit(
+        createAuditEntry(
+          req.authUser!.email,
+          req.authUser!.role,
+          'copilot:query',
+          parsed.data.language || 'auto',
+          'ALLOWED',
+          `Queried Copilot (${response.mode}) across ${response.recordCountAnalyzed} scoped records.`,
+        ),
+      );
+
+      res.json(response);
+    },
+  );
+
+  // Module 3: Madhya Pradesh Digital Twin (GeoJSON boundaries + service layers + historical snapshots, zero citizen PII)
+  app.get('/api/digital-twin', (req, res) => {
+    const db = loadDatabase();
+    const serviceLayer = (req.query.serviceLayer as string) || 'All';
+    const historyDayOffset = req.query.historyDayOffset ? Number(req.query.historyDayOffset) : 0;
+    const payload = buildDigitalTwinPayload(db.complaints, db.clusters, {
+      serviceLayer,
+      historyDayOffset: Number.isFinite(historyDayOffset) ? historyDayOffset : 0,
+    });
+    res.json(payload);
+  });
+
+  // Module 5: Predictive Grievance Intelligence
+  app.get('/api/predictions', (req, res) => {
+    const db = loadDatabase();
+    const horizonDays = req.query.horizonDays ? Number(req.query.horizonDays) : 14;
+    const payload = buildPredictiveAnalytics(
+      db.complaints,
+      db.clusters,
+      Number.isFinite(horizonDays) ? horizonDays : 14,
+    );
+    res.json(payload);
+  });
+
+  // Module 10: What-If Decision Simulator
+  app.post('/api/simulations/what-if', (req, res) => {
+    const schema = z.object({
+      scenario: z.enum([
+        'increase_maintenance',
+        'schedule_inspection',
+        'delay_intervention',
+        'resolve_top_cluster',
+      ]),
+      district: z.string().default('All'),
+      department: z.string().default('All'),
+      intensityPct: z.number().min(10).max(100).default(50),
+      horizonDays: z.number().min(14).max(84).default(28),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid simulation parameters.' });
+      return;
+    }
+    const db = loadDatabase();
+    const result = runWhatIfSimulation(parsed.data, db.complaints, db.clusters);
+    res.json(result);
+  });
+
+  // Module 6: Grievance Root-Cause Knowledge Graph
+  app.get('/api/knowledge-graph', (req, res) => {
+    const db = loadDatabase();
+    const district = (req.query.district as string) || 'All';
+    const clusterId = (req.query.clusterId as string) || 'All';
+    const search = (req.query.search as string) || '';
+    const graph = buildKnowledgeGraph(db.complaints, db.clusters, db.interventions, {
+      district,
+      clusterId,
+      search,
+    });
+    res.json(graph);
+  });
+
+  // Module 7: Document Intelligence & Evidence OCR (strict unverified flagging until officer review)
+  app.get(
+    '/api/documents',
+    requirePermission('read:all', recordAudit),
+    (req, res) => {
+      const db = loadDatabase();
+      const q = ((req.query.search as string) || '').toLowerCase().trim();
+      const items = q
+        ? db.documents.filter(
+            (d) =>
+              d.fileName.toLowerCase().includes(q) ||
+              d.district.toLowerCase().includes(q) ||
+              d.department.toLowerCase().includes(q) ||
+              d.extractedText.toLowerCase().includes(q) ||
+              d.summary.toLowerCase().includes(q),
+          )
+        : db.documents;
+      res.json({ documents: items });
+    },
+  );
+
+  app.post(
+    '/api/documents/upload',
+    requirePermission('manage:documents', recordAudit),
+    async (req: AuthenticatedRequest, res) => {
+      const schema = z.object({
+        fileName: z.string().min(1),
+        mimeType: z.enum(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']),
+        base64Content: z.string().min(8),
+        district: z.string().min(2),
+        department: z.string().min(2),
+        linkedComplaintIds: z.array(z.string()).default([]),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid document upload payload.' });
+        return;
+      }
+
+      const processed = await processUploadedDocument({
+        ...parsed.data,
+        uploadedBy: req.authUser!.email,
+      });
+
+      if (processed.error || !processed.record) {
+        res.status(400).json({ error: processed.error || 'Document validation failed.' });
+        return;
+      }
+
+      const db = loadDatabase();
+      db.documents.unshift(processed.record);
+      saveDatabase(db);
+
+      recordAudit(
+        createAuditEntry(
+          req.authUser!.email,
+          req.authUser!.role,
+          'document:upload',
+          processed.record.id,
+          'ALLOWED',
+          `Processed ${processed.record.fileName} (${processed.record.ocrMode}); status=${processed.record.verificationStatus}.`,
+        ),
+      );
+
+      res.status(201).json({ document: processed.record });
+    },
+  );
+
+  app.post(
+    '/api/documents/:id/verify',
+    requirePermission('verify:clusters', recordAudit),
+    (req: AuthenticatedRequest, res) => {
+      const schema = z.object({
+        verificationStatus: z.enum([
+          'Verified by Officer',
+          'Flagged Discrepancy',
+          'Unverified — Requires Officer Review',
+        ]),
+        officerVerificationNote: z.string().min(4, 'Verification note must be at least 4 characters.'),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid verification payload.' });
+        return;
+      }
+
+      const db = loadDatabase();
+      const doc = db.documents.find((d) => d.id === req.params.id);
+      if (!doc) {
+        res.status(404).json({ error: 'Document record not found.' });
+        return;
+      }
+
+      doc.verificationStatus = parsed.data.verificationStatus;
+      doc.officerVerificationNote = parsed.data.officerVerificationNote.trim();
+      doc.verifiedBy = `${req.authUser!.name} (${req.authUser!.role})`;
+      doc.verifiedAt = new Date().toISOString();
+      saveDatabase(db);
+
+      recordAudit(
+        createAuditEntry(
+          req.authUser!.email,
+          req.authUser!.role,
+          'document:verify',
+          doc.id,
+          'ALLOWED',
+          `Document verification set to "${doc.verificationStatus}".`,
+        ),
+      );
+
+      res.json({ document: doc });
+    },
+  );
+
+  // Module 8: Department Accountability Scorecards
+  app.get('/api/departments/scorecards', (_req, res) => {
+    const db = loadDatabase();
+    res.json(buildDepartmentScorecards(db.complaints, db.clusters, db.interventions));
+  });
+
+  // Module 9: Automated Escalation Workflow Rules & Executions
+  app.get('/api/workflows', (_req, res) => {
+    const db = loadDatabase();
+    res.json({
+      workflows: db.workflows,
+      executions: db.workflowExecutions.slice(0, 60),
+    });
+  });
+
+  app.post(
+    '/api/workflows',
+    requirePermission('manage:workflows', recordAudit),
+    (req: AuthenticatedRequest, res) => {
+      const schema = z.object({
+        name: z.string().min(3),
+        description: z.string().min(5),
+        enabled: z.boolean().default(true),
+        condition: z.object({
+          district: z.string().default('All'),
+          department: z.string().default('All'),
+          category: z.string().default('All'),
+          minRepeatCount: z.number().min(1).max(20).default(2),
+          minSeverity: z.enum(['Critical', 'High', 'Medium', 'Low']).default('High'),
+        }),
+        action: z.object({
+          alertSeverity: z.enum(['Critical', 'High', 'Medium', 'Low']).default('Critical'),
+          assignToRole: z.enum([
+            'Super Administrator',
+            'State Administrator',
+            'Department Administrator',
+            'District Officer',
+            'Data Analyst',
+            'Auditor',
+          ]),
+          escalationDeadlineHours: z.number().min(2).max(168).default(24),
+          requiresOfficerApproval: z.boolean().default(true),
+          notifyChannels: z.array(z.string()).min(1).default(['District Nodal Portal']),
+        }),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid workflow rule payload.' });
+        return;
+      }
+
+      const db = loadDatabase();
+      const rule: WorkflowRule = {
+        id: `WF-${String(db.workflows.length + 1).padStart(3, '0')}`,
+        name: parsed.data.name.trim(),
+        description: parsed.data.description.trim(),
+        enabled: parsed.data.enabled,
+        condition: parsed.data.condition,
+        action: parsed.data.action,
+        createdBy: req.authUser!.email,
+        createdAt: new Date().toISOString(),
+        triggerCount: 0,
+      };
+      db.workflows.unshift(rule);
+      saveDatabase(db);
+
+      recordAudit(
+        createAuditEntry(
+          req.authUser!.email,
+          req.authUser!.role,
+          'workflow:create',
+          rule.id,
+          'ALLOWED',
+          `Created escalation workflow "${rule.name}".`,
+        ),
+      );
+
+      res.status(201).json({ workflow: rule });
+    },
+  );
+
+  app.patch(
+    '/api/workflows/:id',
+    requirePermission('manage:workflows', recordAudit),
+    (req: AuthenticatedRequest, res) => {
+      const schema = z.object({
+        enabled: z.boolean().optional(),
+        name: z.string().min(3).optional(),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Invalid workflow update.' });
+        return;
+      }
+      const db = loadDatabase();
+      const rule = db.workflows.find((w) => w.id === req.params.id);
+      if (!rule) {
+        res.status(404).json({ error: 'Workflow rule not found.' });
+        return;
+      }
+      if (typeof parsed.data.enabled === 'boolean') rule.enabled = parsed.data.enabled;
+      if (parsed.data.name) rule.name = parsed.data.name.trim();
+      saveDatabase(db);
+
+      recordAudit(
+        createAuditEntry(
+          req.authUser!.email,
+          req.authUser!.role,
+          'workflow:update',
+          rule.id,
+          'ALLOWED',
+          `Updated workflow enabled=${rule.enabled}.`,
+        ),
+      );
+
+      res.json({ workflow: rule });
+    },
+  );
+
+  app.post(
+    '/api/workflows/:id/run',
+    requirePermission('manage:workflows', recordAudit),
+    (req: AuthenticatedRequest, res) => {
+      const db = loadDatabase();
+      const rule = db.workflows.find((w) => w.id === req.params.id);
+      if (!rule) {
+        res.status(404).json({ error: 'Workflow rule not found.' });
+        return;
+      }
+      const result = simulateRuleAgainstCorpus(rule, db.complaints, req.authUser!.email);
+      db.workflowExecutions.unshift(result.executionLog);
+      saveDatabase(db);
+
+      recordAudit(
+        createAuditEntry(
+          req.authUser!.email,
+          req.authUser!.role,
+          'workflow:test_run',
+          rule.id,
+          'ALLOWED',
+          `Simulated rule against corpus; matched ${result.matchedCount} grievances.`,
+        ),
+      );
+
+      res.json({
+        workflow: rule,
+        matchedCount: result.matchedCount,
+        executionLog: result.executionLog,
+      });
+    },
+  );
+
+  // Module 11: Public Transparency & Accountability Portal (NO auth required, ZERO citizen PII / officer identities)
+  app.get('/api/public/transparency', (_req, res) => {
+    const db = loadDatabase();
+    res.json(buildPublicTransparencyData(db.complaints, db.clusters, db.interventions));
+  });
+
+  app.get('/api/public/report.csv', (_req, res) => {
+    const db = loadDatabase();
+    const payload = buildPublicTransparencyData(db.complaints, db.clusters, db.interventions);
+    const csv = publicTransparencyToCsv(payload);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="samadhan-mp-public-transparency.csv"',
+    );
+    res.send(csv);
+  });
+
+  // Module 12: Security & Governance Command Center Overview & Session Revocation
+  app.get(
+    '/api/security/overview',
+    requirePermission('read:audit', recordAudit),
+    (_req, res) => {
+      const db = loadDatabase();
+      const activeSessions = listActiveSessions();
+      const failedAttempts = getFailedLogins();
+
+      const allowedEvents = db.auditLogs.filter((l) => l.outcome === 'ALLOWED').length;
+      const deniedEvents = db.auditLogs.filter((l) => l.outcome === 'DENIED').length;
+
+      const suspiciousIndicators: SecurityOverviewResponse['suspiciousIndicators'] = [];
+      if (failedAttempts.length >= 2) {
+        suspiciousIndicators.push({
+          id: 'SEC-IND-01',
+          severity: 'High',
+          indicator: 'Repeated Failed Authentication Attempts',
+          details: `${failedAttempts.length} failed login attempt(s) recorded in the current server runtime.`,
+          detectedAt: failedAttempts[0].timestamp,
+        });
+      }
+      if (deniedEvents >= 1) {
+        suspiciousIndicators.push({
+          id: 'SEC-IND-02',
+          severity: 'Medium',
+          indicator: 'RBAC Privilege Boundary Probes',
+          details: `${deniedEvents} unauthorized or read-only write attempt(s) intercepted and logged by RBAC middleware.`,
+          detectedAt:
+            db.auditLogs.find((l) => l.outcome === 'DENIED')?.timestamp || new Date().toISOString(),
+        });
+      }
+      if (suspiciousIndicators.length === 0) {
+        suspiciousIndicators.push({
+          id: 'SEC-IND-OK',
+          severity: 'Low',
+          indicator: 'Baseline Security Posture Nominal',
+          details: 'No anomalous authentication spikes or unverified privilege escalations detected.',
+          detectedAt: new Date().toISOString(),
+        });
+      }
+
+      const payload: SecurityOverviewResponse = {
+        activeSessions,
+        failedAttempts,
+        suspiciousIndicators,
+        auditSummary: {
+          totalEvents: db.auditLogs.length,
+          allowedEvents,
+          deniedEvents,
+          activeSessionCount: activeSessions.filter((s) => !s.revoked).length,
+          failedLoginCount: failedAttempts.length,
+        },
+      };
+
+      res.json(payload);
+    },
+  );
+
+  app.delete(
+    '/api/security/sessions/:sid',
+    requirePermission('security:admin', recordAudit),
+    (req: AuthenticatedRequest, res) => {
+      const revoked = revokeSessionById(req.params.sid);
+      if (!revoked) {
+        res.status(404).json({ error: 'Session ID not found in active runtime registry.' });
+        return;
+      }
+
+      recordAudit(
+        createAuditEntry(
+          req.authUser!.email,
+          req.authUser!.role,
+          'security:revoke_session',
+          req.params.sid,
+          'ALLOWED',
+          `Revoked active session for ${revoked.email} (${revoked.role}).`,
+        ),
+      );
+
+      res.json({ session: revoked });
     },
   );
 

@@ -288,3 +288,228 @@ test('buildDashboardAggregation calculates KPIs and intervention statuses from r
   assert.ok(typeof dashboard.mpDistricts[0].lat === 'number');
   assert.ok(typeof dashboard.mpDistricts[0].lng === 'number');
 });
+
+test('copilotService scopes District Officer queries and returns grounded citations', async () => {
+  const { scopeAuthorizedRecords, queryGovernanceCopilot } = await import('./copilotService');
+  const sehoreC = makeComplaint({ id: 'CMP-S1', district: 'Sehore', isRepeat: true });
+  const indoreC = makeComplaint({
+    id: 'CMP-I1',
+    district: 'Indore',
+    category: 'Road & Drain',
+    department: 'PWD',
+    semanticConceptTags: ['roads'],
+  });
+  const sehoreCluster: GrievanceCluster = {
+    id: 'CL-S1',
+    title: 'Sehore Water Failure',
+    department: 'PHE (Drinking Water)',
+    category: 'Drinking Water Supply',
+    district: 'Sehore',
+    blockOrWard: 'Ichhawar',
+    complaintCount: 4,
+    repeatComplaintCount: 3,
+    repeatRate: 75,
+    anomalyZScore: 2.3,
+    isAnomaly: true,
+    severity: 'Critical',
+    status: 'Active Hotspot',
+    rootCauseSummary: 'Pump voltage burnout.',
+    rootCauseEvidence: ['Repeated filings'],
+    recommendedAction: 'Install AVR.',
+    affectedInfrastructure: 'Overhead tank pump',
+    firstReportedAt: '2026-11-20T00:00:00Z',
+    lastReportedAt: '2026-11-29T00:00:00Z',
+    weeklyTrend: [{ week: 'W1', count: 4, repeatCount: 3 }],
+    verificationStatus: 'Confirmed',
+  };
+
+  const scoped = scopeAuthorizedRecords(
+    [sehoreC, indoreC],
+    [sehoreCluster],
+    [],
+    { role: 'District Officer', districtScope: 'Sehore', departmentScope: 'All' },
+  );
+  assert.equal(scoped.complaints.length, 1);
+  assert.equal(scoped.complaints[0].district, 'Sehore');
+
+  const answer = await queryGovernanceCopilot(
+    'Which district has water supply recurrence?',
+    { complaints: [sehoreC, indoreC], clusters: [sehoreCluster], interventions: [] },
+    { role: 'State Administrator', districtScope: 'All', departmentScope: 'All' },
+    'en',
+  );
+  assert.ok(answer.answer.length > 20);
+  assert.ok(answer.citations.length >= 1);
+  assert.ok(answer.uncertaintyNote.length > 10);
+  assert.ok(answer.dateRange.includes('to'));
+});
+
+test('buildDigitalTwinPayload produces MP GeoJSON boundaries with zero citizen PII', async () => {
+  const { buildDigitalTwinPayload } = await import('./mpBoundariesGeoJson');
+  const c1 = makeComplaint({ id: 'CMP-T1', district: 'Sehore' });
+  const cluster: GrievanceCluster = {
+    id: 'CL-T1',
+    title: 'Sehore Water Failure',
+    department: 'PHE (Drinking Water)',
+    category: 'Drinking Water Supply',
+    district: 'Sehore',
+    blockOrWard: 'Ichhawar',
+    complaintCount: 2,
+    repeatComplaintCount: 1,
+    repeatRate: 50,
+    anomalyZScore: 2.1,
+    isAnomaly: true,
+    severity: 'Critical',
+    status: 'Active Hotspot',
+    rootCauseSummary: 'Pump damage',
+    rootCauseEvidence: ['Logs'],
+    recommendedAction: 'Replace pump',
+    affectedInfrastructure: 'Pump #2',
+    firstReportedAt: '2026-11-20T00:00:00Z',
+    lastReportedAt: '2026-11-28T00:00:00Z',
+    weeklyTrend: [{ week: 'W1', count: 2, repeatCount: 1 }],
+  };
+
+  const twin = buildDigitalTwinPayload([c1], [cluster], { serviceLayer: 'All' });
+  assert.equal(twin.boundariesGeoJson.type, 'FeatureCollection');
+  assert.ok(twin.boundariesGeoJson.features.length >= 12);
+  assert.equal(twin.historicalSnapshots.length, 4);
+  const serialized = JSON.stringify(twin);
+  assert.equal(serialized.includes('maskedCitizenPhone'), false);
+  assert.equal(serialized.includes('citizenHash'), false);
+});
+
+test('predictiveEngine generates forecasts, What-If simulations, scorecards, and clean public data', async () => {
+  const {
+    buildDepartmentScorecards,
+    buildPredictiveAnalytics,
+    buildPublicTransparencyData,
+    runWhatIfSimulation,
+  } = await import('./predictiveEngine');
+
+  const c1 = makeComplaint({ id: 'CMP-P1', isRepeat: true, repeatCount: 4 });
+  const c2 = makeComplaint({ id: 'CMP-P2', district: 'Bhopal', isRepeat: false, status: 'Resolved' });
+  const cluster: GrievanceCluster = {
+    id: 'CL-P1',
+    title: 'Sehore Pump Cluster',
+    department: 'PHE (Drinking Water)',
+    category: 'Drinking Water Supply',
+    district: 'Sehore',
+    blockOrWard: 'Ichhawar',
+    complaintCount: 4,
+    repeatComplaintCount: 3,
+    repeatRate: 75,
+    anomalyZScore: 2.4,
+    isAnomaly: true,
+    severity: 'Critical',
+    status: 'Active Hotspot',
+    rootCauseSummary: 'Voltage drop',
+    rootCauseEvidence: ['Signal'],
+    recommendedAction: 'Install AVR',
+    affectedInfrastructure: 'Pump',
+    firstReportedAt: '2026-11-20T00:00:00Z',
+    lastReportedAt: '2026-11-29T00:00:00Z',
+    weeklyTrend: [{ week: 'W1', count: 2, repeatCount: 1 }, { week: 'W2', count: 4, repeatCount: 3 }],
+    verificationStatus: 'Confirmed',
+  };
+
+  const pred = buildPredictiveAnalytics([c1, c2], [cluster], 14);
+  assert.equal(pred.horizonDays, 14);
+  assert.ok(pred.forecastSeries.some((p) => p.isForecast && p.upper95 >= p.lower95));
+  assert.ok(pred.estimationDisclaimer.toLowerCase().includes('statistical'));
+
+  const sim = runWhatIfSimulation(
+    {
+      scenario: 'increase_maintenance',
+      district: 'All',
+      department: 'All',
+      intensityPct: 60,
+      horizonDays: 28,
+    },
+    [c1, c2],
+    [cluster],
+  );
+  assert.ok(sim.simulatedWeeklyComplaints <= sim.baselineWeeklyComplaints);
+  assert.ok(sim.uncertaintyBounds.optimisticPct <= sim.uncertaintyBounds.expectedPct);
+  assert.ok(sim.uncertaintyBounds.expectedPct <= sim.uncertaintyBounds.conservativePct);
+
+  const scorecards = buildDepartmentScorecards([c1, c2], [cluster], []);
+  assert.ok(scorecards.scorecards.length >= 1);
+  assert.ok(scorecards.methodologyNote.length > 20);
+
+  const pub = buildPublicTransparencyData([c1, c2], [cluster], []);
+  assert.equal(pub.statewideSummary.totalAggregatedGrievances, 2);
+  const pubJson = JSON.stringify(pub);
+  assert.equal(pubJson.includes('citizenHash'), false);
+  assert.equal(pubJson.includes('maskedCitizenPhone'), false);
+});
+
+test('graphEngine, documentService, and workflowEngine behave deterministically', async () => {
+  const { buildKnowledgeGraph } = await import('./graphEngine');
+  const { sanitizeDocumentFileName, validateBase64Document } = await import('./documentService');
+  const { doesComplaintMatchRule, evaluateWorkflowsForComplaint } = await import('./workflowEngine');
+
+  const c1 = makeComplaint({ id: 'CMP-G1', clusterId: 'CL-G1', severity: 'Critical', repeatCount: 4 });
+  const cluster: GrievanceCluster = {
+    id: 'CL-G1',
+    title: 'Sehore Water Cluster',
+    department: 'PHE (Drinking Water)',
+    category: 'Drinking Water Supply',
+    district: 'Sehore',
+    blockOrWard: 'Ichhawar',
+    complaintCount: 4,
+    repeatComplaintCount: 3,
+    repeatRate: 75,
+    anomalyZScore: 2.2,
+    isAnomaly: true,
+    severity: 'Critical',
+    status: 'Active Hotspot',
+    rootCauseSummary: 'Pump voltage surge',
+    rootCauseEvidence: ['Logs'],
+    recommendedAction: 'Install stabilizer',
+    affectedInfrastructure: 'Pump',
+    firstReportedAt: '2026-11-20T00:00:00Z',
+    lastReportedAt: '2026-11-29T00:00:00Z',
+    weeklyTrend: [{ week: 'W1', count: 4, repeatCount: 3 }],
+  };
+
+  const graph = buildKnowledgeGraph([c1], [cluster], []);
+  assert.ok(graph.nodes.some((n) => n.type === 'rootCause'));
+  assert.ok(graph.edges.some((e) => e.relationship === 'HYPOTHESIZED_CAUSE'));
+
+  assert.equal(sanitizeDocumentFileName('../../etc/passwd?bad.pdf'), 'passwd_bad.pdf');
+  const validPdfB64 = Buffer.from('%PDF-1.4\n1 0 obj\n(Water supply audit note)\nendobj', 'utf-8').toString('base64');
+  assert.equal(validateBase64Document('application/pdf', validPdfB64).valid, true);
+  const bogusPdfB64 = Buffer.from('NOT_A_REAL_PDF_FILE', 'utf-8').toString('base64');
+  assert.equal(validateBase64Document('application/pdf', bogusPdfB64).valid, false);
+
+  const rule = {
+    id: 'WF-TEST',
+    name: 'Sehore Critical Escalation',
+    enabled: true,
+    description: 'Escalate critical Sehore water repeats.',
+    condition: {
+      district: 'Sehore',
+      department: 'All',
+      category: 'All',
+      minRepeatCount: 3,
+      minSeverity: 'High' as const,
+    },
+    action: {
+      alertSeverity: 'Critical' as const,
+      assignToRole: 'District Officer' as const,
+      escalationDeadlineHours: 12,
+      requiresOfficerApproval: true,
+      notifyChannels: ['Portal'],
+    },
+    createdBy: 'admin@mp.gov.in',
+    createdAt: '2026-11-29T00:00:00Z',
+    triggerCount: 0,
+  };
+  assert.equal(doesComplaintMatchRule(c1, rule), true);
+  const logs = evaluateWorkflowsForComplaint(c1, [rule]);
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].approvalStatus, 'Awaiting Approval');
+});
+
+

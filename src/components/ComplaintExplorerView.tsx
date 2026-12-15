@@ -89,11 +89,9 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Selected complaint detail drawer
   const [selectedDetail, setSelectedDetail] = useState<ComplaintDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  // Analyze & Ingest New Complaint Modal
   const [ingestOpen, setIngestOpen] = useState(false);
   const [newText, setNewText] = useState('');
   const [newDistrict, setNewDistrict] = useState('');
@@ -234,13 +232,13 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Header & Search Bar */}
-      <section className="glass-surface rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-slate-100">
               Bilingual Complaint Intelligence Explorer
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-300 mt-0.5">
               Search Hindi, English &amp; Hinglish grievances, inspect resolution quality, PII redaction, and explainable duplicate links
             </p>
           </div>
@@ -253,13 +251,13 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 setIngestResult(null);
                 setIngestOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-indigo-700 text-white rounded-md hover:bg-indigo-800 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 transition-colors whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               Analyze &amp; Ingest Complaint
             </button>
           ) : (
-            <span className="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-md">
+            <span className="text-xs text-amber-200 bg-amber-500/15 border border-amber-400/30 px-3 py-1.5 rounded-lg">
               Read-only role active (Ingestion disabled)
             </span>
           )}
@@ -282,18 +280,18 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                   ? 'Semantic query (e.g., "no drinking water in village" matches Hindi complaints)...'
                   : 'Search Hindi / English / Hinglish text, CM181 ID, village, or infrastructure asset...'
               }
-              className="w-full pl-9 pr-4 py-2 text-sm bg-white/80 border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="w-full pl-9 pr-4 py-2 text-sm navy-input rounded-lg"
             />
           </div>
 
-          <div className="inline-flex items-center p-1 bg-slate-100 rounded-md shrink-0">
+          <div className="inline-flex items-center p-1 bg-slate-900/80 border border-slate-700/80 rounded-lg shrink-0">
             <button
               type="button"
               onClick={() => setSearchMode('keyword')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 searchMode === 'keyword'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-sky-600 text-white shadow-sm'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               Keyword &amp; Concept
@@ -301,10 +299,10 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
             <button
               type="button"
               onClick={() => setSearchMode('semantic')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 searchMode === 'semantic'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-sky-600 text-white shadow-sm'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -315,7 +313,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
           {searchMode === 'semantic' && (
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-medium bg-indigo-900 text-white rounded-md hover:bg-indigo-800 transition-colors whitespace-nowrap"
+              className="px-4 py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 transition-colors whitespace-nowrap"
             >
               Run Vector Search
             </button>
@@ -323,9 +321,9 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
         </form>
 
         {/* Multi-Facet Filters + Sorting */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-200/70">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-800">
           <div>
-            <label htmlFor="exp-dept" className="block text-[11px] font-medium text-slate-600 mb-1">
+            <label htmlFor="exp-dept" className="block text-[11px] font-medium text-slate-300 mb-1">
               Department
             </label>
             <select
@@ -335,7 +333,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 setDepartment(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-2.5 py-1.5 text-xs bg-white/80 border border-slate-300 rounded-md"
+              className="w-full px-2.5 py-1.5 text-xs navy-input rounded-lg"
             >
               <option value="All">All Departments</option>
               {departments.map((d) => (
@@ -347,7 +345,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="exp-dist" className="block text-[11px] font-medium text-slate-600 mb-1">
+            <label htmlFor="exp-dist" className="block text-[11px] font-medium text-slate-300 mb-1">
               District
             </label>
             <select
@@ -357,7 +355,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 setDistrict(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-2.5 py-1.5 text-xs bg-white/80 border border-slate-300 rounded-md"
+              className="w-full px-2.5 py-1.5 text-xs navy-input rounded-lg"
             >
               <option value="All">All Districts</option>
               {districts.map((dist) => (
@@ -369,7 +367,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="exp-cat" className="block text-[11px] font-medium text-slate-600 mb-1">
+            <label htmlFor="exp-cat" className="block text-[11px] font-medium text-slate-300 mb-1">
               Category
             </label>
             <select
@@ -379,7 +377,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 setCategory(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-2.5 py-1.5 text-xs bg-white/80 border border-slate-300 rounded-md"
+              className="w-full px-2.5 py-1.5 text-xs navy-input rounded-lg"
             >
               <option value="All">All Categories</option>
               {categories.map((cat) => (
@@ -391,7 +389,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="exp-status" className="block text-[11px] font-medium text-slate-600 mb-1">
+            <label htmlFor="exp-status" className="block text-[11px] font-medium text-slate-300 mb-1">
               Status
             </label>
             <select
@@ -401,7 +399,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 setStatus(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-2.5 py-1.5 text-xs bg-white/80 border border-slate-300 rounded-md"
+              className="w-full px-2.5 py-1.5 text-xs navy-input rounded-lg"
             >
               <option value="All">All Statuses</option>
               <option value="Open">Open</option>
@@ -412,7 +410,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="exp-sort" className="block text-[11px] font-medium text-slate-600 mb-1">
+            <label htmlFor="exp-sort" className="block text-[11px] font-medium text-slate-300 mb-1">
               Sort Order
             </label>
             <select
@@ -422,7 +420,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 setSortBy(e.target.value as 'date_desc' | 'date_asc' | 'repeat_desc' | 'severity_desc');
                 setPage(1);
               }}
-              className="w-full px-2.5 py-1.5 text-xs bg-white/80 border border-slate-300 rounded-md"
+              className="w-full px-2.5 py-1.5 text-xs navy-input rounded-lg"
             >
               <option value="date_desc">Newest First</option>
               <option value="date_asc">Oldest First</option>
@@ -439,10 +437,10 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 setPage(1);
               }}
               aria-pressed={repeatOnly}
-              className={`w-full px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+              className={`w-full px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                 repeatOnly
-                  ? 'bg-red-50 border-red-300 text-red-800'
-                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                  ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
+                  : 'bg-slate-800/80 border-slate-600/80 text-slate-200 hover:bg-slate-700'
               }`}
             >
               {repeatOnly ? 'Repeat / Reopened: ON' : 'Repeat / Reopened Only'}
@@ -452,8 +450,8 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
       </section>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-800 flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+        <div className="bg-rose-500/15 border border-rose-400/30 rounded-xl p-4 text-xs text-rose-200 flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
           <div>
             <div className="font-semibold">Search / Data Error</div>
             <div className="mt-0.5">{error}</div>
@@ -462,28 +460,28 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
       )}
 
       {/* Complaints Data Table */}
-      <section className="glass-surface rounded-xl overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <section className="navy-glass rounded-xl overflow-hidden">
+        <div className="px-5 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
           <span>
-            Showing <strong className="text-slate-900 tabular-nums">{complaints.length}</strong> of{' '}
-            <strong className="text-slate-900 tabular-nums">{total}</strong> grievance records &middot; Citizen PII masked
+            Showing <strong className="text-slate-100 tabular-nums">{complaints.length}</strong> of{' '}
+            <strong className="text-slate-100 tabular-nums">{total}</strong> grievance records &middot; Citizen PII masked
           </span>
           {Object.keys(semanticMatches).length > 0 && (
-            <span className="text-indigo-700 font-medium">
+            <span className="text-sky-300 font-medium">
               Ranked by cross-lingual semantic cosine similarity
             </span>
           )}
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500 flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin text-indigo-700" />
+          <div className="p-8 text-center text-sm text-slate-300 flex items-center justify-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
             Loading grievance intelligence records...
           </div>
         ) : complaints.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-sm font-medium text-slate-800">No complaints match your filters</p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-sm font-medium text-slate-200">No complaints match your filters</p>
+            <p className="text-xs text-slate-400 mt-1">
               Try clearing district/status filters or ingesting a new Hindi or English complaint.
             </p>
           </div>
@@ -491,7 +489,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <tr className="navy-table-head border-b border-slate-800 text-xs font-semibold">
                   <th className="py-3 px-4">CM181 Ref &amp; Date</th>
                   <th className="py-3 px-4">Location &amp; Department</th>
                   <th className="py-3 px-4">Original &amp; Normalized Intelligence</th>
@@ -499,16 +497,16 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-800/80">
                 {complaints.map((c) => {
                   const sem = semanticMatches[c.id];
                   return (
-                    <tr key={c.id} className="hover:bg-white/60 transition-colors align-top">
+                    <tr key={c.id} className="hover:bg-slate-800/45 transition-colors align-top">
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
+                        <div className="font-mono text-xs font-semibold text-sky-300 tabular-nums">
                           {c.helplineRef}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                        <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
                           {new Date(c.registeredAt).toLocaleDateString('en-IN', {
                             day: '2-digit',
                             month: 'short',
@@ -521,11 +519,11 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                       </td>
 
                       <td className="py-3 px-4">
-                        <div className="text-xs font-semibold text-slate-900">
+                        <div className="text-xs font-semibold text-slate-100">
                           {c.district} &middot; {c.blockOrWard}
                         </div>
-                        <div className="text-xs text-slate-600 mt-0.5">{c.department}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <div className="text-xs text-slate-300 mt-0.5">{c.department}</div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">
                           {c.category} &middot;{' '}
                           {c.language === 'hi'
                             ? 'Hindi'
@@ -536,14 +534,14 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                       </td>
 
                       <td className="py-3 px-4 max-w-md">
-                        <p className="text-xs text-slate-900 font-medium line-clamp-2">
+                        <p className="text-xs text-slate-100 font-medium line-clamp-2">
                           {c.originalText}
                         </p>
-                        <p className="text-xs text-slate-600 mt-1 line-clamp-1">
+                        <p className="text-xs text-slate-400 mt-1 line-clamp-1">
                           {c.aiSummary}
                         </p>
                         {sem && (
-                          <div className="mt-1 text-[11px] font-mono font-semibold text-indigo-700 tabular-nums">
+                          <div className="mt-1 text-[11px] font-mono font-semibold text-sky-300 tabular-nums">
                             Semantic Match: {sem.similarityPct}%
                           </div>
                         )}
@@ -553,21 +551,21 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                         <div
                           className={`text-xs font-semibold ${
                             c.status === 'Reopened'
-                              ? 'text-red-700'
+                              ? 'text-rose-300'
                               : c.status === 'Resolved'
-                                ? 'text-emerald-700'
-                                : 'text-amber-700'
+                                ? 'text-emerald-300'
+                                : 'text-amber-300'
                           }`}
                         >
                           {c.status}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                        <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
                           {c.isRepeat ? `Repeat (${c.repeatCount}x)` : 'First Filing'}
                           {' · '}
                           {c.severity}
                         </div>
                         {c.reopeningHistory && c.reopeningHistory.length > 0 && (
-                          <div className="text-[10px] font-semibold text-red-700 mt-0.5">
+                          <div className="text-[10px] font-semibold text-rose-300 mt-0.5">
                             Reopened {c.reopeningHistory.length}x
                           </div>
                         )}
@@ -577,7 +575,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openComplaintDetail(c.id)}
-                          className="px-3 py-1.5 text-xs font-medium text-indigo-700 hover:text-indigo-900 hover:bg-indigo-50 rounded-md transition-colors"
+                          className="px-3 py-1.5 text-xs font-medium text-sky-300 hover:text-white bg-sky-500/10 hover:bg-sky-500/25 border border-sky-400/25 rounded-lg transition-colors"
                         >
                           Inspect Details
                         </button>
@@ -592,16 +590,16 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
 
         {/* Pagination Controls */}
         {searchMode === 'keyword' && totalPages > 1 && (
-          <div className="px-5 py-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
-            <span className="text-slate-600 tabular-nums">
-              Page <strong>{page}</strong> of <strong>{totalPages}</strong>
+          <div className="px-5 py-3 border-t border-slate-800 flex items-center justify-between text-xs">
+            <span className="text-slate-300 tabular-nums">
+              Page <strong className="text-white">{page}</strong> of <strong className="text-white">{totalPages}</strong>
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-300 rounded bg-white hover:bg-slate-50 disabled:opacity-45"
+                className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-800/80 text-slate-200 hover:bg-slate-700 disabled:opacity-40"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 Previous
@@ -610,7 +608,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-300 rounded bg-white hover:bg-slate-50 disabled:opacity-45"
+                className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-800/80 text-slate-200 hover:bg-slate-700 disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -623,25 +621,25 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
       {/* Complaint Detail Slide-Over Drawer */}
       {(selectedDetail || detailLoading) && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end"
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex justify-end"
           role="dialog"
           aria-modal="true"
           aria-label="Complaint Intelligence Details"
         >
-          <div className="bg-white/95 backdrop-blur-md w-full max-w-2xl h-full overflow-y-auto shadow-2xl border-l border-slate-200 p-6 space-y-6">
+          <div className="navy-sidebar w-full max-w-2xl h-full overflow-y-auto shadow-2xl border-l border-slate-700/80 p-6 space-y-6">
             {detailLoading || !selectedDetail ? (
-              <div className="py-12 text-center text-sm text-slate-500">
+              <div className="py-12 text-center text-sm text-slate-300">
                 Loading bilingual analysis &amp; resolution audit...
               </div>
             ) : (
               <>
-                <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
+                <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
                   <div>
-                    <div className="text-xs text-slate-500 font-mono tabular-nums">
+                    <div className="text-xs text-sky-300 font-mono tabular-nums">
                       {selectedDetail.complaint.helplineRef} &middot; Citizen{' '}
                       {selectedDetail.complaint.maskedCitizenPhone} (PII Masked)
                     </div>
-                    <h3 className="text-lg font-semibold text-slate-900 mt-1">
+                    <h3 className="text-lg font-semibold text-slate-100 mt-1">
                       {selectedDetail.complaint.district} &middot;{' '}
                       {selectedDetail.complaint.department}
                     </h3>
@@ -650,77 +648,75 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                     type="button"
                     aria-label="Close detail drawer"
                     onClick={() => setSelectedDetail(null)}
-                    className="p-2 text-slate-500 hover:text-slate-900 rounded-md hover:bg-slate-100"
+                    className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                {/* AI Executive Summary */}
-                <div className="bg-slate-50 border border-slate-200 rounded-md p-4">
-                  <div className="text-xs font-semibold text-indigo-800 flex items-center gap-1.5">
+                <div className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-4">
+                  <div className="text-xs font-semibold text-sky-300 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     AI-Generated Administrative Summary
                   </div>
-                  <p className="text-sm text-slate-900 mt-1.5 leading-relaxed">
+                  <p className="text-sm text-slate-100 mt-1.5 leading-relaxed">
                     {selectedDetail.complaint.aiSummary}
                   </p>
                 </div>
 
-                {/* Bilingual Side-by-Side Original vs Translated/Normalized */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="border border-slate-200 rounded-md p-4">
-                    <div className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-2">
-                      <Languages className="w-3.5 h-3.5 text-slate-500" />
+                  <div className="bg-slate-900/70 border border-slate-700/80 rounded-lg p-4">
+                    <div className="text-xs font-semibold text-slate-300 flex items-center gap-1.5 mb-2">
+                      <Languages className="w-3.5 h-3.5 text-slate-400" />
                       Original Citizen Text ({selectedDetail.complaint.language.toUpperCase()})
                     </div>
-                    <p className="text-sm text-slate-900 leading-relaxed">
+                    <p className="text-sm text-slate-100 leading-relaxed">
                       {selectedDetail.complaint.originalText}
                     </p>
                   </div>
 
-                  <div className="border border-slate-200 rounded-md p-4 bg-indigo-50/40">
-                    <div className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 mb-2">
-                      <Languages className="w-3.5 h-3.5 text-indigo-700" />
+                  <div className="bg-sky-500/10 border border-sky-400/25 rounded-lg p-4">
+                    <div className="text-xs font-semibold text-sky-200 flex items-center gap-1.5 mb-2">
+                      <Languages className="w-3.5 h-3.5 text-sky-400" />
                       Translated &amp; Normalized Representation
                     </div>
-                    <p className="text-sm text-slate-900 leading-relaxed">
+                    <p className="text-sm text-slate-100 leading-relaxed">
                       {selectedDetail.complaint.translatedText}
                     </p>
                   </div>
                 </div>
 
-                {/* Resolution Quality & Reopening History */}
-                <div className="border border-slate-200 rounded-md p-4 space-y-3 bg-slate-50/70">
+                <div className="bg-slate-900/70 border border-slate-700/80 rounded-lg p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-                      <History className="w-3.5 h-3.5 text-indigo-700" />
+                    <div className="text-xs font-semibold text-slate-100 flex items-center gap-1.5">
+                      <History className="w-3.5 h-3.5 text-sky-400" />
                       Resolution Quality &amp; Closure Durability
                     </div>
-                    <span className="text-xs font-mono font-semibold text-indigo-800 tabular-nums">
+                    <span className="text-xs font-mono font-semibold text-sky-300 tabular-nums">
                       Score: {selectedDetail.resolutionAssessment.score}/100 &middot;{' '}
                       {selectedDetail.resolutionAssessment.flag}
                     </span>
                   </div>
                   {selectedDetail.complaint.resolutionDescription && (
-                    <div className="text-xs text-slate-700">
-                      <strong>Closure Note:</strong> {selectedDetail.complaint.resolutionDescription}
+                    <div className="text-xs text-slate-300">
+                      <strong className="text-slate-100">Closure Note:</strong>{' '}
+                      {selectedDetail.complaint.resolutionDescription}
                     </div>
                   )}
-                  <ul className="list-disc pl-4 text-xs text-slate-600 space-y-1">
+                  <ul className="list-disc pl-4 text-xs text-slate-300 space-y-1">
                     {selectedDetail.resolutionAssessment.factors.map((f, i) => (
                       <li key={i}>{f}</li>
                     ))}
                   </ul>
                   {selectedDetail.complaint.reopeningHistory &&
                     selectedDetail.complaint.reopeningHistory.length > 0 && (
-                      <div className="pt-2 border-t border-slate-200 space-y-1.5">
-                        <div className="text-[11px] font-semibold text-red-700">
+                      <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                        <div className="text-[11px] font-semibold text-rose-300">
                           Reopening History ({selectedDetail.complaint.reopeningHistory.length})
                         </div>
                         {selectedDetail.complaint.reopeningHistory.map((r, idx) => (
-                          <div key={idx} className="text-xs bg-red-50/70 border border-red-200 rounded p-2">
-                            <span className="font-mono text-[11px] text-red-800">
+                          <div key={idx} className="text-xs bg-rose-500/15 border border-rose-400/30 rounded p-2 text-rose-100">
+                            <span className="font-mono text-[11px] text-rose-300">
                               {new Date(r.date).toLocaleDateString('en-IN')}:
                             </span>{' '}
                             {r.reason}
@@ -730,33 +726,32 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                     )}
                 </div>
 
-                {/* Extracted Entities */}
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-900 mb-2">
+                  <h4 className="text-sm font-semibold text-slate-100 mb-2">
                     NLP Extracted Service &amp; Infrastructure Entities
                   </h4>
-                  <dl className="grid grid-cols-2 gap-3 text-xs bg-slate-50 border border-slate-200 rounded-md p-4">
+                  <dl className="grid grid-cols-2 gap-3 text-xs bg-slate-900/70 border border-slate-700/80 rounded-lg p-4">
                     <div>
-                      <dt className="text-slate-500">Infrastructure / Service</dt>
-                      <dd className="font-medium text-slate-900 mt-0.5">
+                      <dt className="text-slate-400">Infrastructure / Service</dt>
+                      <dd className="font-medium text-slate-100 mt-0.5">
                         {selectedDetail.complaint.entities.infrastructureAsset}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">Problem Classification</dt>
-                      <dd className="font-medium text-slate-900 mt-0.5">
+                      <dt className="text-slate-400">Problem Classification</dt>
+                      <dd className="font-medium text-slate-100 mt-0.5">
                         {selectedDetail.complaint.entities.problemType}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">Extracted Location</dt>
-                      <dd className="font-medium text-slate-900 mt-0.5">
+                      <dt className="text-slate-400">Extracted Location</dt>
+                      <dd className="font-medium text-slate-100 mt-0.5">
                         {selectedDetail.complaint.entities.locationDetail}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">Recurring Issue Signal</dt>
-                      <dd className="font-medium text-slate-900 mt-0.5">
+                      <dt className="text-slate-400">Recurring Issue Signal</dt>
+                      <dd className="font-medium text-slate-100 mt-0.5">
                         {selectedDetail.complaint.entities.recurringSignal
                           ? 'Yes — Systemic / Repeat Indicator'
                           : 'Single Incident Signal'}
@@ -765,15 +760,14 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                   </dl>
                 </div>
 
-                {/* Linked Cluster */}
                 {selectedDetail.cluster && (
-                  <div className="border border-slate-200 rounded-md p-4 flex items-center justify-between gap-4">
+                  <div className="bg-slate-900/70 border border-slate-700/80 rounded-lg p-4 flex items-center justify-between gap-4">
                     <div>
-                      <div className="text-xs text-slate-500">Assigned Root-Cause Cluster</div>
-                      <div className="text-sm font-semibold text-slate-900 mt-0.5">
+                      <div className="text-xs text-slate-400">Assigned Root-Cause Cluster</div>
+                      <div className="text-sm font-semibold text-slate-100 mt-0.5">
                         {selectedDetail.cluster.title}
                       </div>
-                      <div className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                      <div className="text-xs text-slate-300 mt-0.5 tabular-nums">
                         {selectedDetail.cluster.complaintCount} complaints &middot;{' '}
                         {selectedDetail.cluster.repeatRate}% repeat rate
                       </div>
@@ -785,7 +779,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                         setSelectedDetail(null);
                         onNavigateToCluster(clId);
                       }}
-                      className="px-3 py-2 text-xs font-medium bg-indigo-900 text-white rounded-md hover:bg-indigo-800 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                      className="px-3 py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                     >
                       Open Cluster
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -793,50 +787,49 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                   </div>
                 )}
 
-                {/* Related Complaints with Explainable Similarity Metadata */}
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-900 mb-2">
+                  <h4 className="text-sm font-semibold text-slate-100 mb-2">
                     Semantically Related Grievances &amp; Match Explanation ({selectedDetail.relatedComplaints.length})
                   </h4>
                   {selectedDetail.relatedComplaints.length === 0 ? (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                       No closely related complaints found above similarity threshold.
                     </p>
                   ) : (
-                    <div className="divide-y divide-slate-200 border border-slate-200 rounded-md">
+                    <div className="divide-y divide-slate-800 border border-slate-700/80 rounded-lg bg-slate-900/60">
                       {selectedDetail.relatedComplaints.map((rel) => (
                         <button
                           key={rel.complaint.id}
                           type="button"
                           onClick={() => openComplaintDetail(rel.complaint.id)}
-                          className="w-full p-3 text-left hover:bg-slate-50 transition-colors space-y-1.5"
+                          className="w-full p-3 text-left hover:bg-slate-800/60 transition-colors space-y-1.5"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-mono font-semibold text-slate-900">
+                            <span className="font-mono font-semibold text-slate-100">
                               {rel.complaint.helplineRef} &middot; {rel.complaint.district} (
                               {rel.complaint.language.toUpperCase()})
                             </span>
-                            <span className="font-mono font-semibold text-indigo-700 tabular-nums">
+                            <span className="font-mono font-semibold text-sky-300 tabular-nums">
                               {rel.similarityPct}% similarity
                             </span>
                           </div>
-                          <p className="text-xs text-slate-800 line-clamp-2">
+                          <p className="text-xs text-slate-200 line-clamp-2">
                             {rel.complaint.originalText}
                           </p>
-                          <div className="text-[11px] text-slate-600">{rel.matchReason}</div>
-                          <div className="flex flex-wrap gap-2 text-[10px] text-slate-500">
+                          <div className="text-[11px] text-slate-400">{rel.matchReason}</div>
+                          <div className="flex flex-wrap gap-2 text-[10px] text-slate-300">
                             {rel.locationRelationship && (
-                              <span className="bg-slate-100 px-1.5 py-0.5 rounded">
+                              <span className="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded">
                                 {rel.locationRelationship}
                               </span>
                             )}
                             {rel.timeRelationship && (
-                              <span className="bg-slate-100 px-1.5 py-0.5 rounded">
+                              <span className="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded">
                                 {rel.timeRelationship}
                               </span>
                             )}
                             {rel.serviceRelationship && (
-                              <span className="bg-slate-100 px-1.5 py-0.5 rounded">
+                              <span className="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded">
                                 {rel.serviceRelationship}
                               </span>
                             )}
@@ -855,18 +848,18 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
       {/* Live Multilingual NLP Ingestion Modal */}
       {ingestOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Analyze and Ingest Multilingual Complaint"
         >
-          <div className="bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 w-full max-w-xl p-6 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-200">
+          <div className="navy-glass-elevated rounded-xl w-full max-w-xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-700/80">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-100">
                   Multilingual NLP Complaint Ingestion
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Detects Hindi/English/Hinglish, masks PII, translates, extracts entities, embeds, and auto-clusters
                 </p>
               </div>
@@ -874,14 +867,14 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 type="button"
                 aria-label="Close ingest modal"
                 onClick={() => setIngestOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-900 rounded"
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <span className="text-[11px] text-slate-500 self-center">Load sample:</span>
+              <span className="text-[11px] text-slate-400 self-center">Load sample:</span>
               {SAMPLE_COMPLAINTS.map((s) => (
                 <button
                   key={s.label}
@@ -891,7 +884,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                     setNewDistrict(s.district);
                     setNewIsRepeat(s.isRepeat);
                   }}
-                  className="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors"
+                  className="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition-colors"
                 >
                   {s.label}
                 </button>
@@ -900,7 +893,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
 
             <form onSubmit={handleIngestSubmit} className="space-y-4">
               <div>
-                <label htmlFor="ingest-text" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="ingest-text" className="block text-xs font-medium text-slate-300 mb-1">
                   Citizen Grievance Text (Hindi, English, or Hinglish)
                 </label>
                 <textarea
@@ -910,20 +903,20 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                   value={newText}
                   onChange={(e) => setNewText(e.target.value)}
                   placeholder="Enter citizen complaint text in Hindi (Devanagari), Hinglish, or English..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="w-full px-3 py-2 text-sm navy-input rounded-lg"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="ingest-district" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="ingest-district" className="block text-xs font-medium text-slate-300 mb-1">
                     District Hint (Optional)
                   </label>
                   <select
                     id="ingest-district"
                     value={newDistrict}
                     onChange={(e) => setNewDistrict(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md bg-white"
+                    className="w-full px-3 py-2 text-xs navy-input rounded-lg"
                   >
                     <option value="">Auto-detect from complaint text</option>
                     {districts.map((d) => (
@@ -935,7 +928,7 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="ingest-phone" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="ingest-phone" className="block text-xs font-medium text-slate-300 mb-1">
                     Citizen Phone (Masked on Save)
                   </label>
                   <input
@@ -944,32 +937,32 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                     value={newPhone}
                     onChange={(e) => setNewPhone(e.target.value)}
                     placeholder="e.g. 9826012345"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-xs navy-input rounded-lg"
                   />
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={newIsRepeat}
                   onChange={(e) => setNewIsRepeat(e.target.checked)}
-                  className="rounded border-slate-300"
+                  className="rounded border-slate-600 bg-slate-900"
                 />
                 Mark as repeat / previously closed without resolution
               </label>
 
               {ingestError && (
-                <div className="bg-red-50 border border-red-200 rounded-md p-3 text-xs text-red-800 flex items-start gap-2">
-                  <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <div className="bg-rose-500/15 border border-rose-400/30 rounded-lg p-3 text-xs text-rose-200 flex items-start gap-2">
+                  <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                   <span>{ingestError}</span>
                 </div>
               )}
 
               {ingestResult && (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-md p-3 text-xs text-emerald-900 space-y-1">
+                <div className="bg-emerald-500/15 border border-emerald-400/30 rounded-lg p-3 text-xs text-emerald-100 space-y-1">
                   <div className="font-semibold flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                     Analyzed &amp; Stored as {ingestResult.complaint.helplineRef}
                   </div>
                   <div>
@@ -986,18 +979,18 @@ export const ComplaintExplorerView: React.FC<ComplaintExplorerViewProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
                 <button
                   type="button"
                   onClick={() => setIngestOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-md"
+                  className="px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-lg"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={ingesting}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-indigo-700 text-white rounded-md hover:bg-indigo-800 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 disabled:opacity-60"
                 >
                   {ingesting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {ingesting ? 'Running NLP & Clustering...' : 'Run NLP Analysis & Save'}

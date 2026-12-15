@@ -25,6 +25,8 @@ interface MadhyaPradeshMapProps {
   onSelectDistrict: (district: string) => void;
   onInspectDistrictComplaints: (district: string) => void;
   onNavigateToCluster?: (clusterId: string) => void;
+  compact?: boolean;
+  heightPx?: number;
 }
 
 const MP_CENTER = { lat: 23.4733, lng: 77.9479 };
@@ -43,7 +45,8 @@ const MapCameraController: React.FC<{
   selectedDistrict: string;
   districts: DistrictHotspotMetric[];
   viewMode: 'problems' | 'districts';
-}> = ({ selectedDistrict, districts, viewMode }) => {
+  compact?: boolean;
+}> = ({ selectedDistrict, districts, viewMode, compact }) => {
   const map = useMap();
 
   useEffect(() => {
@@ -57,8 +60,8 @@ const MapCameraController: React.FC<{
       }
     }
     map.panTo(MP_CENTER);
-    map.setZoom(6.2);
-  }, [map, selectedDistrict, districts, viewMode]);
+    map.setZoom(compact ? 5.7 : 6.2);
+  }, [map, selectedDistrict, districts, viewMode, compact]);
 
   return null;
 };
@@ -70,12 +73,14 @@ interface DistrictMarkerProps {
     metric: DistrictHotspotMetric,
     marker: google.maps.marker.AdvancedMarkerElement | null,
   ) => void;
+  compact?: boolean;
 }
 
 const DistrictMarkerItem: React.FC<DistrictMarkerProps> = ({
   metric,
   isSelected,
   onSelect,
+  compact,
 }) => {
   const [markerRef, markerInstance] = useAdvancedMarkerRef();
   const palette = SEVERITY_COLORS[metric.severity];
@@ -92,7 +97,7 @@ const DistrictMarkerItem: React.FC<DistrictMarkerProps> = ({
         borderColor={isSelected ? '#ffffff' : palette.border}
         glyphColor={palette.glyph}
         glyphText={String(metric.totalComplaints)}
-        scale={isSelected ? 1.25 : 1.05}
+        scale={compact ? 0.85 : isSelected ? 1.25 : 1.05}
       />
     </AdvancedMarker>
   );
@@ -104,9 +109,10 @@ interface ProblemMarkerProps {
     problem: MapProblemLocation,
     marker: google.maps.marker.AdvancedMarkerElement | null,
   ) => void;
+  compact?: boolean;
 }
 
-const ProblemMarkerItem: React.FC<ProblemMarkerProps> = ({ problem, onSelect }) => {
+const ProblemMarkerItem: React.FC<ProblemMarkerProps> = ({ problem, onSelect, compact }) => {
   const [markerRef, markerInstance] = useAdvancedMarkerRef();
   const palette = SEVERITY_COLORS[problem.severity];
 
@@ -122,7 +128,7 @@ const ProblemMarkerItem: React.FC<ProblemMarkerProps> = ({ problem, onSelect }) 
         borderColor={palette.border}
         glyphColor={palette.glyph}
         glyphText={problem.isRepeat ? 'R' : '!'}
-        scale={0.95}
+        scale={compact ? 0.8 : 0.95}
       />
     </AdvancedMarker>
   );
@@ -136,6 +142,8 @@ const InnerGoogleMapCanvas: React.FC<{
   onSelectDistrict: (district: string) => void;
   onInspectDistrictComplaints: (district: string) => void;
   onNavigateToCluster?: (clusterId: string) => void;
+  compact?: boolean;
+  heightPx: number;
 }> = ({
   districts,
   problemLocations,
@@ -144,6 +152,8 @@ const InnerGoogleMapCanvas: React.FC<{
   onSelectDistrict,
   onInspectDistrictComplaints,
   onNavigateToCluster,
+  compact = false,
+  heightPx,
 }) => {
   const status = useApiLoadingStatus();
   const [activeDistrictInfo, setActiveDistrictInfo] = useState<{
@@ -158,11 +168,14 @@ const InnerGoogleMapCanvas: React.FC<{
 
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return (
-      <div className="h-[380px] w-full rounded-lg bg-slate-100/90 border border-slate-200 p-5 flex flex-col justify-between">
-        <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
-          Unable to load interactive Google Maps tiles. Verify your Maps API key or network access. Displaying spatial problem directory below.
+      <div
+        style={{ height: `${heightPx}px` }}
+        className="w-full rounded-xl bg-[#0B1528] border border-slate-700/80 p-4 flex flex-col justify-between overflow-hidden"
+      >
+        <div className="text-xs text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-md px-3 py-2">
+          Interactive Google Maps tiles unavailable. Showing spatial district problem directory.
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto mt-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto mt-2">
           {districts.map((d) => (
             <button
               key={d.district}
@@ -170,11 +183,11 @@ const InnerGoogleMapCanvas: React.FC<{
               onClick={() =>
                 onSelectDistrict(selectedDistrict === d.district ? 'All' : d.district)
               }
-              className="text-left p-2.5 rounded-md bg-white border border-slate-200 hover:border-blue-400 transition-colors"
+              className="text-left p-2 rounded-md bg-[#111E35] border border-slate-700 hover:border-sky-400 transition-colors"
             >
-              <div className="text-xs font-semibold text-slate-900">{d.district}</div>
-              <div className="text-[11px] text-slate-500 tabular-nums">
-                {d.totalComplaints} complaints &middot; {d.repeatRate}% repeat
+              <div className="text-xs font-semibold text-slate-100">{d.district}</div>
+              <div className="text-[11px] text-slate-400 tabular-nums">
+                {d.totalComplaints} cases &middot; {d.repeatRate}% repeat
               </div>
             </button>
           ))}
@@ -184,19 +197,26 @@ const InnerGoogleMapCanvas: React.FC<{
   }
 
   return (
-    <div className="relative h-[380px] w-full rounded-lg overflow-hidden border border-slate-200/80">
+    <div
+      style={{ height: `${heightPx}px` }}
+      className="relative w-full rounded-xl overflow-hidden border border-slate-700/80 bg-[#060D1A]"
+    >
       <GoogleMap
         mapId="DEMO_MAP_ID"
+        colorScheme="DARK"
         internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
         defaultCenter={MP_CENTER}
-        defaultZoom={6.2}
+        defaultZoom={compact ? 5.7 : 6.2}
+        disableDefaultUI={compact}
+        zoomControl={!compact}
         gestureHandling="greedy"
-        style={{ width: '100%', height: '380px' }}
+        style={{ width: '100%', height: `${heightPx}px` }}
       >
         <MapCameraController
           selectedDistrict={selectedDistrict}
           districts={districts}
           viewMode={viewMode}
+          compact={compact}
         />
 
         {viewMode === 'districts'
@@ -205,6 +225,7 @@ const InnerGoogleMapCanvas: React.FC<{
                 key={d.district}
                 metric={d}
                 isSelected={selectedDistrict === d.district}
+                compact={compact}
                 onSelect={(metric, anchor) => {
                   setActiveProblemInfo(null);
                   setActiveDistrictInfo({ metric, anchor });
@@ -215,6 +236,7 @@ const InnerGoogleMapCanvas: React.FC<{
               <ProblemMarkerItem
                 key={p.id}
                 problem={p}
+                compact={compact}
                 onSelect={(problem, anchor) => {
                   setActiveDistrictInfo(null);
                   setActiveProblemInfo({ problem, anchor });
@@ -291,7 +313,7 @@ const InnerGoogleMapCanvas: React.FC<{
                   }
                   className="px-2 py-1 text-[11px] font-medium bg-blue-700 hover:bg-blue-800 rounded text-white"
                 >
-                  View in Explorer
+                  {compact ? 'Explore in Demo' : 'View in Explorer'}
                 </button>
                 {activeProblemInfo.problem.clusterId && onNavigateToCluster && (
                   <button
@@ -320,9 +342,12 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
   onSelectDistrict,
   onInspectDistrictComplaints,
   onNavigateToCluster,
+  compact = false,
+  heightPx,
 }) => {
   const [viewMode, setViewMode] = useState<'problems' | 'districts'>('problems');
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const resolvedHeight = heightPx ?? (compact ? 226 : 380);
 
   const activeName =
     (selectedDistrict !== 'All' ? selectedDistrict : null) ||
@@ -331,38 +356,100 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
 
   const activeMetric = districts.find((d) => d.district === activeName) || districts[0];
 
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold text-slate-200 whitespace-nowrap">
+            Live MP Map ({problemLocations.length} pins)
+          </span>
+          <div className="flex items-center gap-1 p-0.5 bg-[#0B1528] border border-slate-700 rounded-lg text-[10px]">
+            <button
+              type="button"
+              onClick={() => setViewMode('problems')}
+              className={`px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
+                viewMode === 'problems'
+                  ? 'bg-sky-500/20 text-sky-300'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              Problem Pins
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('districts')}
+              className={`px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
+                viewMode === 'districts'
+                  ? 'bg-sky-500/20 text-sky-300'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              Districts
+            </button>
+          </div>
+        </div>
+        {apiKey ? (
+          <APIProvider apiKey={apiKey} libraries={['marker']} language="en" region="IN">
+            <InnerGoogleMapCanvas
+              districts={districts}
+              problemLocations={problemLocations}
+              selectedDistrict={selectedDistrict}
+              viewMode={viewMode}
+              onSelectDistrict={onSelectDistrict}
+              onInspectDistrictComplaints={onInspectDistrictComplaints}
+              onNavigateToCluster={onNavigateToCluster}
+              compact
+              heightPx={resolvedHeight}
+            />
+          </APIProvider>
+        ) : (
+          <div
+            style={{ height: `${resolvedHeight}px` }}
+            className="w-full rounded-xl bg-[#0B1528] border border-slate-700 p-4 flex flex-col justify-center items-center text-center"
+          >
+            <MapPin className="w-5 h-5 text-sky-400 mb-1" />
+            <div className="text-xs font-semibold text-slate-100">Google Maps Preview</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">
+              Configure VITE_GOOGLE_MAPS_API_KEY to enable live map tiles
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div className="glass-surface rounded-xl p-5 flex flex-col justify-between h-full gap-4">
+    <div className="navy-glass rounded-2xl p-5 flex flex-col justify-between h-full gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-slate-100">
             Madhya Pradesh Live Geospatial Problem Map
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Real Madhya Pradesh problem locations &amp; district hotspot clusters via Google Maps Platform
+          <p className="text-xs text-slate-400 mt-0.5">
+            Synthetic district problem pins &amp; hotspot clusters via Google Maps Platform (zero citizen PII)
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
+        <div className="flex items-center gap-1 p-1 bg-[#0B1528] border border-slate-700/80 rounded-lg">
           <button
             type="button"
             onClick={() => setViewMode('problems')}
-            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap ${
+            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap ${
               viewMode === 'problems'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
+                : 'text-slate-400 hover:text-slate-100'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            Real Problem Pins ({problemLocations.length})
+            Problem Pins ({problemLocations.length})
           </button>
           <button
             type="button"
             onClick={() => setViewMode('districts')}
-            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               viewMode === 'districts'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
+                : 'text-slate-400 hover:text-slate-100'
             }`}
           >
             District Hotspots ({districts.length})
@@ -372,12 +459,7 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
 
       {/* Google Maps Viewport */}
       {apiKey ? (
-        <APIProvider
-          apiKey={apiKey}
-          libraries={['marker']}
-          language="en"
-          region="IN"
-        >
+        <APIProvider apiKey={apiKey} libraries={['marker']} language="en" region="IN">
           <InnerGoogleMapCanvas
             districts={districts}
             problemLocations={problemLocations}
@@ -386,84 +468,87 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
             onSelectDistrict={onSelectDistrict}
             onInspectDistrictComplaints={onInspectDistrictComplaints}
             onNavigateToCluster={onNavigateToCluster}
+            heightPx={resolvedHeight}
           />
         </APIProvider>
       ) : (
-        <div className="h-[380px] w-full rounded-lg bg-slate-100/90 border border-slate-200 p-5 flex flex-col justify-center items-center text-center">
-          <MapPin className="w-6 h-6 text-blue-700 mb-2" />
-          <div className="text-sm font-semibold text-slate-900">
+        <div
+          style={{ height: `${resolvedHeight}px` }}
+          className="w-full rounded-xl bg-[#0B1528] border border-slate-700 p-5 flex flex-col justify-center items-center text-center"
+        >
+          <MapPin className="w-6 h-6 text-sky-400 mb-2" />
+          <div className="text-sm font-semibold text-slate-100">
             Google Maps API key not detected
           </div>
-          <p className="text-xs text-slate-600 mt-1 max-w-md">
-            Configure <code className="font-mono">VITE_GOOGLE_MAPS_API_KEY</code> in Secrets to render interactive Madhya Pradesh satellite and street maps.
+          <p className="text-xs text-slate-400 mt-1 max-w-md">
+            Configure <code className="font-mono text-sky-300">VITE_GOOGLE_MAPS_API_KEY</code> in Secrets to render interactive Madhya Pradesh maps.
           </p>
         </div>
       )}
 
       {/* Selected District Summary Bar */}
       {activeMetric && (
-        <div className="bg-white/75 border border-slate-200/80 rounded-lg p-4 space-y-3">
+        <div className="bg-[#0B1528]/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-blue-700 shrink-0" />
-              <span className="text-sm font-semibold text-slate-900">
+              <MapPin className="w-4 h-4 text-sky-400 shrink-0" />
+              <span className="text-sm font-semibold text-slate-100">
                 {activeMetric.district}
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-400">
                 &middot; {activeMetric.region} Region &middot; Primary: {activeMetric.topDepartment}
               </span>
             </div>
             <span
-              className={`text-xs font-semibold ${SEVERITY_COLORS[activeMetric.severity].text}`}
+              className={`text-xs font-semibold ${
+                activeMetric.severity === 'Critical'
+                  ? 'text-red-400'
+                  : activeMetric.severity === 'High'
+                    ? 'text-amber-300'
+                    : 'text-sky-300'
+              }`}
             >
               {activeMetric.severity} Priority
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-200/70">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
             <div>
-              <div className="text-[11px] text-slate-500">Complaints</div>
-              <div className="text-sm font-mono font-semibold text-slate-900 tabular-nums">
+              <div className="text-[11px] text-slate-400">Complaints</div>
+              <div className="text-sm font-mono font-semibold text-slate-100 tabular-nums">
                 {activeMetric.totalComplaints}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-500">Repeat Rate</div>
-              <div className="text-sm font-mono font-semibold text-slate-900 tabular-nums">
+              <div className="text-[11px] text-slate-400">Repeat Rate</div>
+              <div className="text-sm font-mono font-semibold text-slate-100 tabular-nums">
                 {activeMetric.repeatRate}% ({activeMetric.repeatComplaints})
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-500">Active Clusters</div>
-              <div className="text-sm font-mono font-semibold text-slate-900 tabular-nums">
+              <div className="text-[11px] text-slate-400">Active Clusters</div>
+              <div className="text-sm font-mono font-semibold text-slate-100 tabular-nums">
                 {activeMetric.activeClusters}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-500">Peak Anomaly Z</div>
-              <div className="text-sm font-mono font-semibold text-slate-900 tabular-nums inline-flex items-center gap-1">
+              <div className="text-[11px] text-slate-400">Peak Anomaly Z</div>
+              <div className="text-sm font-mono font-semibold text-slate-100 tabular-nums inline-flex items-center gap-1">
                 {activeMetric.anomalyScore >= 1.8 && (
-                  <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
                 )}
                 {activeMetric.anomalyScore}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-            <div className="flex items-center gap-3 text-[11px] text-slate-500">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-red-600" aria-hidden="true" />
-                Critical
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-amber-600" aria-hidden="true" />
-                High
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-blue-700" aria-hidden="true" />
-                Medium
-              </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+            <div className="flex items-center gap-3 text-[11px] text-slate-400">
+              <span className="font-semibold text-red-400">Critical</span>
+              <span aria-hidden="true">&middot;</span>
+              <span className="font-semibold text-amber-300">High</span>
+              <span aria-hidden="true">&middot;</span>
+              <span className="font-semibold text-sky-300">Medium</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -471,12 +556,10 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
                 type="button"
                 onClick={() =>
                   onSelectDistrict(
-                    selectedDistrict === activeMetric.district
-                      ? 'All'
-                      : activeMetric.district,
+                    selectedDistrict === activeMetric.district ? 'All' : activeMetric.district,
                   )
                 }
-                className="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors whitespace-nowrap"
+                className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-slate-600 bg-slate-800/80 text-slate-200 hover:bg-slate-700 transition-colors whitespace-nowrap"
               >
                 {selectedDistrict === activeMetric.district
                   ? 'Clear District Filter'
@@ -485,7 +568,7 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
               <button
                 type="button"
                 onClick={() => onInspectDistrictComplaints(activeMetric.district)}
-                className="px-3 py-1.5 text-xs font-medium rounded-md bg-blue-700 text-white hover:bg-blue-800 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-sky-600 text-white hover:bg-sky-500 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 Inspect District Grievances
                 <ArrowUpRight className="w-3.5 h-3.5" />

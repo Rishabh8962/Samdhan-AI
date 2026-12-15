@@ -1,21 +1,35 @@
 import type {
+  ActiveSessionRecord,
   AnalyticsEvaluationResponse,
   AuditLogEntry,
   AuthSession,
   ComplaintDetailResponse,
   ComplaintFilterParams,
   ComplaintRecord,
+  CopilotResponse,
   DashboardResponse,
+  DepartmentScorecardsResponse,
+  DigitalTwinResponse,
+  DocumentIntelligenceRecord,
   GrievanceCluster,
   ImportJobRecord,
   InterventionStatus,
+  KnowledgeGraphResponse,
+  PredictiveAnalyticsResponse,
   PreventiveIntervention,
+  PublicTransparencyResponse,
   ResolutionQualityAssessment,
+  SecurityOverviewResponse,
   SemanticSearchResultItem,
+  SeverityLevel,
   TaxonomyEntry,
   UserAccount,
   UserRole,
   VerificationStatus,
+  WhatIfSimulationRequest,
+  WhatIfSimulationResponse,
+  WorkflowExecutionLog,
+  WorkflowRule,
 } from './types';
 
 let authTokenMemory: string | null = null;
@@ -74,6 +88,12 @@ export function loginWithCredentials(payload: {
   return requestJson<AuthSession>('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+}
+
+export function logoutSessionApi(): Promise<{ ok: boolean }> {
+  return requestJson<{ ok: boolean }>('/api/auth/logout', {
+    method: 'POST',
   });
 }
 
@@ -144,6 +164,7 @@ export function ingestNewComplaint(payload: {
   complaint: ComplaintRecord;
   cluster: GrievanceCluster | null;
   relatedCount: number;
+  triggeredWorkflows?: number;
 }> {
   return requestJson('/api/complaints', {
     method: 'POST',
@@ -343,4 +364,167 @@ export function updateUserApi(
 
 export function fetchAuditLogs(): Promise<{ logs: AuditLogEntry[] }> {
   return requestJson('/api/audit-logs');
+}
+
+// ---------------------------------------------------------------------------
+// SAMADHAN AI 2.0 API CLIENT WRAPPERS
+// ---------------------------------------------------------------------------
+
+export function queryCopilotApi(payload: {
+  query: string;
+  language?: 'en' | 'hi';
+}): Promise<CopilotResponse> {
+  return requestJson<CopilotResponse>('/api/copilot/query', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchDigitalTwinApi(params?: {
+  serviceLayer?: string;
+  historyDayOffset?: number;
+}): Promise<DigitalTwinResponse> {
+  const qs = new URLSearchParams();
+  if (params?.serviceLayer && params.serviceLayer !== 'All') {
+    qs.set('serviceLayer', params.serviceLayer);
+  }
+  if (typeof params?.historyDayOffset === 'number' && params.historyDayOffset > 0) {
+    qs.set('historyDayOffset', String(params.historyDayOffset));
+  }
+  const q = qs.toString();
+  return requestJson<DigitalTwinResponse>(`/api/digital-twin${q ? `?${q}` : ''}`);
+}
+
+export function fetchPredictiveAnalyticsApi(horizonDays = 14): Promise<PredictiveAnalyticsResponse> {
+  return requestJson<PredictiveAnalyticsResponse>(
+    `/api/predictions?horizonDays=${encodeURIComponent(String(horizonDays))}`,
+  );
+}
+
+export function runWhatIfSimulationApi(
+  payload: WhatIfSimulationRequest,
+): Promise<WhatIfSimulationResponse> {
+  return requestJson<WhatIfSimulationResponse>('/api/simulations/what-if', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchKnowledgeGraphApi(params?: {
+  district?: string;
+  clusterId?: string;
+  search?: string;
+}): Promise<KnowledgeGraphResponse> {
+  const qs = new URLSearchParams();
+  if (params?.district && params.district !== 'All') qs.set('district', params.district);
+  if (params?.clusterId && params.clusterId !== 'All') qs.set('clusterId', params.clusterId);
+  if (params?.search) qs.set('search', params.search);
+  const q = qs.toString();
+  return requestJson<KnowledgeGraphResponse>(`/api/knowledge-graph${q ? `?${q}` : ''}`);
+}
+
+export function fetchDocumentsApi(search?: string): Promise<{ documents: DocumentIntelligenceRecord[] }> {
+  const q = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+  return requestJson<{ documents: DocumentIntelligenceRecord[] }>(`/api/documents${q}`);
+}
+
+export function uploadDocumentApi(payload: {
+  fileName: string;
+  mimeType: 'application/pdf' | 'image/png' | 'image/jpeg' | 'image/webp';
+  base64Content: string;
+  district: string;
+  department: string;
+  linkedComplaintIds: string[];
+}): Promise<{ document: DocumentIntelligenceRecord }> {
+  return requestJson<{ document: DocumentIntelligenceRecord }>('/api/documents/upload', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function verifyDocumentApi(
+  id: string,
+  payload: {
+    verificationStatus: DocumentIntelligenceRecord['verificationStatus'];
+    officerVerificationNote: string;
+  },
+): Promise<{ document: DocumentIntelligenceRecord }> {
+  return requestJson<{ document: DocumentIntelligenceRecord }>(
+    `/api/documents/${encodeURIComponent(id)}/verify`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function fetchDepartmentScorecardsApi(): Promise<DepartmentScorecardsResponse> {
+  return requestJson<DepartmentScorecardsResponse>('/api/departments/scorecards');
+}
+
+export function fetchWorkflowsApi(): Promise<{
+  workflows: WorkflowRule[];
+  executions: WorkflowExecutionLog[];
+}> {
+  return requestJson('/api/workflows');
+}
+
+export function createWorkflowApi(payload: {
+  name: string;
+  description: string;
+  enabled: boolean;
+  condition: {
+    district: string;
+    department: string;
+    category: string;
+    minRepeatCount: number;
+    minSeverity: SeverityLevel;
+  };
+  action: {
+    alertSeverity: SeverityLevel;
+    assignToRole: UserRole;
+    escalationDeadlineHours: number;
+    requiresOfficerApproval: boolean;
+    notifyChannels: string[];
+  };
+}): Promise<{ workflow: WorkflowRule }> {
+  return requestJson('/api/workflows', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateWorkflowApi(
+  id: string,
+  payload: { enabled?: boolean; name?: string },
+): Promise<{ workflow: WorkflowRule }> {
+  return requestJson(`/api/workflows/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function runWorkflowTestApi(id: string): Promise<{
+  workflow: WorkflowRule;
+  matchedCount: number;
+  executionLog: WorkflowExecutionLog;
+}> {
+  return requestJson(`/api/workflows/${encodeURIComponent(id)}/run`, {
+    method: 'POST',
+  });
+}
+
+export function fetchPublicTransparencyApi(): Promise<PublicTransparencyResponse> {
+  return requestJson<PublicTransparencyResponse>('/api/public/transparency');
+}
+
+export function fetchSecurityOverviewApi(): Promise<SecurityOverviewResponse> {
+  return requestJson<SecurityOverviewResponse>('/api/security/overview');
+}
+
+export function revokeSessionApi(sid: string): Promise<{ session: ActiveSessionRecord }> {
+  return requestJson<{ session: ActiveSessionRecord }>(
+    `/api/security/sessions/${encodeURIComponent(sid)}`,
+    { method: 'DELETE' },
+  );
 }

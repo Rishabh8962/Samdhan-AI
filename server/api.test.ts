@@ -231,3 +231,241 @@ test('Taxonomy, Analytics Evaluation, and PII-masked CSV export endpoints respon
   const csvText = await csvRes.text();
   assert.ok(csvText.startsWith('helplineRef,registeredAt,district'));
 });
+
+test('Samadhan 2.0: Copilot, Digital Twin, Predictions, What-If, Knowledge Graph, and Scorecards respond cleanly', async () => {
+  const [twinRes, predRes, graphRes, scoreRes] = await Promise.all([
+    fetch(`${baseUrl}/api/digital-twin?serviceLayer=All`),
+    fetch(`${baseUrl}/api/predictions?horizonDays=14`),
+    fetch(`${baseUrl}/api/knowledge-graph?district=All`),
+    fetch(`${baseUrl}/api/departments/scorecards`),
+  ]);
+
+  assert.equal(twinRes.status, 200);
+  const twinJson = (await twinRes.json()) as {
+    boundariesGeoJson: { features: unknown[] };
+    historicalSnapshots: unknown[];
+  };
+  assert.ok(twinJson.boundariesGeoJson.features.length >= 12);
+  assert.equal(twinJson.historicalSnapshots.length, 4);
+
+  assert.equal(predRes.status, 200);
+  const predJson = (await predRes.json()) as { forecastSeries: unknown[]; districtRisks: unknown[] };
+  assert.ok(predJson.forecastSeries.length >= 20);
+  assert.ok(predJson.districtRisks.length >= 12);
+
+  assert.equal(graphRes.status, 200);
+  const graphJson = (await graphRes.json()) as { nodes: unknown[]; edges: unknown[] };
+  assert.ok(graphJson.nodes.length > 5 && graphJson.edges.length > 5);
+
+  assert.equal(scoreRes.status, 200);
+  const scoreJson = (await scoreRes.json()) as { scorecards: unknown[] };
+  assert.ok(scoreJson.scorecards.length >= 3);
+
+  const copilotRes = await fetch(`${baseUrl}/api/copilot/query`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminToken}`,
+    },
+    body: JSON.stringify({
+      query: 'Which district has the highest water-supply recurrence?',
+      language: 'en',
+    }),
+  });
+  assert.equal(copilotRes.status, 200);
+  const copilotJson = (await copilotRes.json()) as {
+    answer: string;
+    citations: unknown[];
+    sources: unknown[];
+  };
+  assert.ok(copilotJson.answer.length > 20);
+  assert.ok(copilotJson.citations.length >= 1);
+  assert.ok(copilotJson.sources.length >= 1);
+
+  const simRes = await fetch(`${baseUrl}/api/simulations/what-if`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      scenario: 'increase_maintenance',
+      district: 'Sehore',
+      department: 'All',
+      intensityPct: 60,
+      horizonDays: 28,
+    }),
+  });
+  assert.equal(simRes.status, 200);
+  const simJson = (await simRes.json()) as {
+    baselineWeeklyComplaints: number;
+    simulatedWeeklyComplaints: number;
+  };
+  assert.ok(simJson.simulatedWeeklyComplaints <= simJson.baselineWeeklyComplaints);
+});
+
+test('Samadhan 2.0: Document OCR upload validates magic bytes, flags OCR Unverified, and supports officer verification', async () => {
+  const bogusRes = await fetch(`${baseUrl}/api/documents/upload`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminToken}`,
+    },
+    body: JSON.stringify({
+      fileName: 'malicious.pdf',
+      mimeType: 'application/pdf',
+      base64Content: Buffer.from('NOT_A_PDF_HEADER').toString('base64'),
+      district: 'Sehore',
+      department: 'Public Health Engineering (PHED)',
+      linkedComplaintIds: [],
+    }),
+  });
+  assert.equal(bogusRes.status, 400);
+
+  const validPdf = Buffer.from(
+    '%PDF-1.4\n1 0 obj\n(Pump feeder burnout inspection in Sehore Kheri ward)\nendobj',
+    'utf-8',
+  ).toString('base64');
+  const uploadRes = await fetch(`${baseUrl}/api/documents/upload`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminToken}`,
+    },
+    body: JSON.stringify({
+      fileName: 'sehore-inspection.pdf',
+      mimeType: 'application/pdf',
+      base64Content: validPdf,
+      district: 'Sehore',
+      department: 'Public Health Engineering (PHED)',
+      linkedComplaintIds: ['CMP-001'],
+    }),
+  });
+  assert.equal(uploadRes.status, 201);
+  const uploaded = (await uploadRes.json()) as {
+    document: { id: string; verificationStatus: string };
+  };
+  assert.equal(uploaded.document.verificationStatus, 'Unverified — Requires Officer Review');
+
+  const verifyRes = await fetch(`${baseUrl}/api/documents/${uploaded.document.id}/verify`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminToken}`,
+    },
+    body: JSON.stringify({
+      verificationStatus: 'Verified by Officer',
+      officerVerificationNote: 'Cross-checked against field engineer register.',
+    }),
+  });
+  assert.equal(verifyRes.status, 200);
+  const verified = (await verifyRes.json()) as { document: { verificationStatus: string } };
+  assert.equal(verified.document.verificationStatus, 'Verified by Officer');
+});
+
+test('Samadhan 2.0: Workflows enforce RBAC for Auditor, create/test-run rules, and Public Portal omits PII', async () => {
+  const audWfRes = await fetch(`${baseUrl}/api/workflows`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${auditorToken}`,
+    },
+    body: JSON.stringify({
+      name: 'Unauthorized Rule',
+      description: 'Auditor cannot create escalation workflows',
+      condition: { district: 'All', department: 'All', category: 'All', minRepeatCount: 2, minSeverity: 'High' },
+      action: {
+        alertSeverity: 'High',
+        assignToRole: 'District Officer',
+        escalationDeadlineHours: 24,
+        requiresOfficerApproval: true,
+        notifyChannels: ['Portal'],
+      },
+    }),
+  });
+  assert.equal(audWfRes.status, 403);
+
+  const createWfRes = await fetch(`${baseUrl}/api/workflows`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminToken}`,
+    },
+    body: JSON.stringify({
+      name: 'Bhopal Repeat Escalation',
+      description: 'Escalate high severity repeat complaints in Bhopal',
+      condition: { district: 'Bhopal', department: 'All', category: 'All', minRepeatCount: 2, minSeverity: 'High' },
+      action: {
+        alertSeverity: 'Critical',
+        assignToRole: 'District Officer',
+        escalationDeadlineHours: 12,
+        requiresOfficerApproval: true,
+        notifyChannels: ['District Nodal Portal'],
+      },
+    }),
+  });
+  assert.equal(createWfRes.status, 201);
+  const createdWf = (await createWfRes.json()) as { workflow: { id: string } };
+
+  const runWfRes = await fetch(`${baseUrl}/api/workflows/${createdWf.workflow.id}/run`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(runWfRes.status, 200);
+
+  const [pubRes, pubCsvRes] = await Promise.all([
+    fetch(`${baseUrl}/api/public/transparency`),
+    fetch(`${baseUrl}/api/public/report.csv`),
+  ]);
+  assert.equal(pubRes.status, 200);
+  const pubText = await pubRes.text();
+  assert.equal(pubText.includes('citizenHash'), false);
+  assert.equal(pubText.includes('maskedCitizenPhone'), false);
+  assert.equal(pubText.includes('ps.samadhan@mp.gov.in'), false);
+  assert.equal(pubCsvRes.status, 200);
+});
+
+test('Samadhan 2.0: Security overview lists active sessions and session revocation + logout invalidate tokens', async () => {
+  const tempRes = await fetch(`${baseUrl}/api/auth/demo-session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'Data Analyst' }),
+  });
+  const tempJson = (await tempRes.json()) as { token: string };
+
+  const secRes = await fetch(`${baseUrl}/api/security/overview`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(secRes.status, 200);
+  const secJson = (await secRes.json()) as {
+    activeSessions: Array<{ sid: string; role: string; revoked: boolean }>;
+  };
+  const analystSession = secJson.activeSessions.find((s) => s.role === 'Data Analyst' && !s.revoked);
+  assert.ok(analystSession);
+
+  const revRes = await fetch(`${baseUrl}/api/security/sessions/${analystSession!.sid}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(revRes.status, 200);
+
+  const blockedAfterRevoke = await fetch(`${baseUrl}/api/documents`, {
+    headers: { Authorization: `Bearer ${tempJson.token}` },
+  });
+  assert.equal(blockedAfterRevoke.status, 401);
+
+  // Also test logout invalidation
+  const temp2Res = await fetch(`${baseUrl}/api/auth/demo-session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'District Officer' }),
+  });
+  const temp2Json = (await temp2Res.json()) as { token: string };
+  const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${temp2Json.token}` },
+  });
+  assert.equal(logoutRes.status, 200);
+  const blockedAfterLogout = await fetch(`${baseUrl}/api/documents`, {
+    headers: { Authorization: `Bearer ${temp2Json.token}` },
+  });
+  assert.equal(blockedAfterLogout.status, 401);
+});
+

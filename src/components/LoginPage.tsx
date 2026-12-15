@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +16,7 @@ import {
   setAuthToken,
 } from '../api';
 import type { UserAccount, UserRole } from '../types';
+import { Tilt3DCard } from './Motion3DPrimitives';
 
 export type OfficerSession = Omit<UserAccount, 'passwordHash'>;
 
@@ -179,74 +181,99 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen ambient-civic-bg text-slate-900 flex flex-col">
-      <header className="px-6 py-4 flex items-center justify-between max-w-[1200px] w-full mx-auto">
+    <div className="min-h-screen navy-canvas-bg text-slate-100 flex flex-col relative overflow-x-hidden">
+      <header className="px-6 py-4 flex items-center justify-between max-w-[1200px] w-full mx-auto relative z-10">
         <button
           type="button"
           onClick={onBackToLanding}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Samadhan AI Overview
         </button>
-        <div className="text-sm font-bold text-indigo-950">Samadhan AI</div>
+        <div className="text-sm font-bold text-sky-300 tracking-tight">Samadhan AI 2.0</div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 py-6">
+      <main className="flex-1 flex items-center justify-center px-6 py-6 relative z-10 perspective-1400">
         <div className="max-w-[1080px] w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Crystal Dark Glass Info Panel */}
-          <div className="lg:col-span-5 glass-dark text-slate-100 rounded-2xl p-7 flex flex-col justify-between space-y-6">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-indigo-300">
-                <ShieldCheck className="w-4 h-4" />
-                Server-Verified RBAC Portal
+          {/* Left Navy Glass Info Panel with 3D Entrance + Tilt */}
+          <motion.div
+            initial={{ opacity: 0, x: -42, rotateY: 10 }}
+            animate={{ opacity: 1, x: 0, rotateY: 0 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5"
+          >
+            <Tilt3DCard maxTilt={6} liftZ={12} glare className="h-full rounded-2xl">
+              <div className="h-full navy-sidebar text-slate-100 rounded-2xl p-7 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-2 text-xs font-medium text-sky-300">
+                    <ShieldCheck className="w-4 h-4" />
+                    Server-Verified RBAC Portal
+                  </div>
+
+                  <h1 className="text-2xl font-bold text-white leading-snug">
+                    Samadhan AI Officer Intelligence Portal
+                  </h1>
+
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Select one of the 6 role-based access tiers to test server-enforced permissions
+                    across Madhya Pradesh grievance intelligence, AI Copilot, Digital Twin, root-cause
+                    verification, and preventive workflows.
+                  </p>
+                </div>
+
+                <div className="bg-[#111E35] border border-slate-700/80 rounded-xl p-4 overflow-hidden">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={activePreset.role}
+                      initial={{ opacity: 0, x: 24 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -24 }}
+                      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-2.5"
+                    >
+                      <div className="text-[11px] text-sky-300 font-medium">
+                        Selected Role &middot; {activePreset.role}
+                      </div>
+                      <div className="text-sm font-semibold text-white">{activePreset.name}</div>
+                      <div className="text-xs text-slate-300 leading-relaxed">
+                        {activePreset.description}
+                      </div>
+                      <div className="pt-2 border-t border-slate-700/80 text-[11px] text-emerald-300 flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>{activePreset.clearance}</span>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <div className="text-[11px] text-slate-400">
+                  HMAC Bearer session held in memory only · Citizen PII masked on ingestion
+                </div>
               </div>
+            </Tilt3DCard>
+          </motion.div>
 
-              <h1 className="text-2xl font-bold text-white leading-snug">
-                Samadhan AI Officer Intelligence Portal
-              </h1>
-
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Select one of the 6 role-based access tiers to test server-enforced permissions
-                across Madhya Pradesh grievance intelligence, root-cause verification, and
-                preventive interventions.
-              </p>
-            </div>
-
-            <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-2.5">
-              <div className="text-[11px] text-indigo-200 font-medium">
-                Selected Role &middot; {activePreset.role}
-              </div>
-              <div className="text-sm font-semibold text-white">{activePreset.name}</div>
-              <div className="text-xs text-slate-200 leading-relaxed">
-                {activePreset.description}
-              </div>
-              <div className="pt-2 border-t border-white/15 text-[11px] text-emerald-300 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>{activePreset.clearance}</span>
-              </div>
-            </div>
-
-            <div className="text-[11px] text-slate-300">
-              Bearer session held in memory only · PII automatically masked on ingestion
-            </div>
-          </div>
-
-          {/* Right Crystal Glass Interactive Login Card */}
-          <div className="lg:col-span-7 glass-surface rounded-2xl p-7 sm:p-8 flex flex-col justify-center space-y-5">
+          {/* Right Dark Navy Glass Login Card */}
+          <motion.div
+            initial={{ opacity: 0, x: 42, rotateY: -10 }}
+            animate={{ opacity: 1, x: 0, rotateY: 0 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 glass-3d-frame rounded-2xl p-7 sm:p-8 flex flex-col justify-center space-y-5"
+          >
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Sign In to Command Center</h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <h2 className="text-xl font-bold text-white">Sign In to Command Center</h2>
+              <p className="text-xs text-slate-300 mt-1">
                 Preview any administrative role immediately or sign in with a custom scrypt-hashed passcode
               </p>
             </div>
 
             {/* 6-Role RBAC Selector */}
             <div>
-              <div className="text-xs font-medium text-slate-700 mb-2">
+              <div className="text-xs font-medium text-slate-300 mb-2">
                 Select RBAC Role (6 Enforcement Tiers)
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 bg-indigo-100/70 rounded-xl">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 bg-[#0B1528] border border-slate-700/80 rounded-xl">
                 {ROLE_PRESETS.map((preset) => {
                   const active = selectedRole === preset.role;
                   return (
@@ -254,13 +281,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       key={preset.role}
                       type="button"
                       onClick={() => handleRoleChange(preset.role)}
-                      className={`px-2.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+                      className={`relative px-2.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
                         active
-                          ? 'bg-white text-indigo-950 shadow-sm font-semibold'
-                          : 'text-slate-700 hover:text-slate-900 hover:bg-white/50'
+                          ? 'text-sky-100 font-semibold'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
                       }`}
                     >
-                      {preset.shortLabel}
+                      {active && (
+                        <motion.span
+                          layoutId="login-role-active-bg"
+                          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                          className="absolute inset-0 rounded-lg bg-sky-500/25 border border-sky-400/45"
+                        />
+                      )}
+                      <span className="relative z-10">{preset.shortLabel}</span>
                     </button>
                   );
                 })}
@@ -271,7 +305,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div>
                 <label
                   htmlFor="login-email"
-                  className="block text-xs font-medium text-slate-700 mb-1"
+                  className="block text-xs font-medium text-slate-300 mb-1"
                 >
                   Official Email / Officer ID
                 </label>
@@ -282,7 +316,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="officer@mp.gov.in"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white/90 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="w-full px-3.5 py-2.5 text-sm navy-input rounded-lg focus:outline-none"
                 />
               </div>
 
@@ -290,7 +324,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <div>
                   <label
                     htmlFor="login-password"
-                    className="block text-xs font-medium text-slate-700 mb-1"
+                    className="block text-xs font-medium text-slate-300 mb-1"
                   >
                     Access Passcode (Optional for Demo Entry)
                   </label>
@@ -301,13 +335,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Set or enter passcode"
-                      className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-white/90 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                      className="w-full pl-3.5 pr-10 py-2.5 text-sm navy-input rounded-lg focus:outline-none"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword((s) => !s)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white"
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -321,7 +355,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <div>
                   <label
                     htmlFor="login-jurisdiction"
-                    className="block text-xs font-medium text-slate-700 mb-1"
+                    className="block text-xs font-medium text-slate-300 mb-1"
                   >
                     Jurisdiction Scope
                   </label>
@@ -329,10 +363,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     id="login-jurisdiction"
                     value={jurisdiction}
                     onChange={(e) => setJurisdiction(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm bg-white/90 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className="w-full px-3 py-2.5 text-sm navy-input rounded-lg focus:outline-none"
                   >
                     {MP_JURISDICTIONS.map((j) => (
-                      <option key={j} value={j}>
+                      <option key={j} value={j} className="bg-[#0B1528] text-slate-100">
                         {j}
                       </option>
                     ))}
@@ -340,9 +374,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-600">
+              <div className="flex items-center justify-between text-xs text-slate-400">
                 <span className="inline-flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-indigo-700" />
+                  <Lock className="w-3.5 h-3.5 text-sky-400" />
                   Server-signed HMAC Bearer session
                 </span>
                 <span>scrypt salted credential hash</span>
@@ -351,7 +385,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               {error && (
                 <div
                   role="alert"
-                  className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-800"
+                  className="bg-red-500/15 border border-red-400/40 rounded-lg p-3 text-xs text-red-200"
                 >
                   {error}
                 </div>
@@ -362,7 +396,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   type="button"
                   disabled={verifying}
                   onClick={handleInstantDemo}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold bg-indigo-700 text-white rounded-xl hover:bg-indigo-800 transition-colors disabled:opacity-60 whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold bg-sky-600 text-white rounded-xl hover:bg-sky-500 transition-colors disabled:opacity-60 whitespace-nowrap"
                 >
                   <UserCheck className="w-4 h-4" />
                   {verifying ? 'Issuing Session...' : `Enter as ${activePreset.shortLabel}`}
@@ -371,14 +405,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="submit"
                   disabled={verifying}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold bg-white border border-slate-300 text-slate-800 rounded-xl hover:bg-slate-50 transition-colors disabled:opacity-60 whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#111E35] border border-slate-600 text-slate-100 rounded-xl hover:bg-slate-800 transition-colors disabled:opacity-60 whitespace-nowrap"
                 >
                   Sign In with Passcode
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </form>
-          </div>
+          </motion.div>
         </div>
       </main>
     </div>

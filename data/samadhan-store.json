@@ -29544,6 +29544,106 @@
   ],
   "auditLogs": [
     {
+      "id": "AUD-1797365240109-735",
+      "timestamp": "2026-12-15T20:07:20.109Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797365146078-348",
+      "timestamp": "2026-12-15T20:05:46.078Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "workflow:test_run",
+      "resource": "WF-001",
+      "outcome": "ALLOWED",
+      "details": "Simulated rule against corpus; matched 77 grievances."
+    },
+    {
+      "id": "AUD-1797365132920-968",
+      "timestamp": "2026-12-15T20:05:32.920Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "document:upload",
+      "resource": "DOC-1797365132906",
+      "outcome": "ALLOWED",
+      "details": "Processed sehore-field-inspection-sample.pdf (structured-document-parser); status=Unverified — Requires Officer Review."
+    },
+    {
+      "id": "AUD-1797365114247-915",
+      "timestamp": "2026-12-15T20:05:14.247Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797365085803-399",
+      "timestamp": "2026-12-15T20:04:45.803Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797365022901-241",
+      "timestamp": "2026-12-15T20:03:42.902Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797364967055-550",
+      "timestamp": "2026-12-15T20:02:47.055Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "copilot:query",
+      "resource": "en",
+      "outcome": "ALLOWED",
+      "details": "Queried Copilot (authorized-db-synthesis) across 520 scoped records."
+    },
+    {
+      "id": "AUD-1797364928476-623",
+      "timestamp": "2026-12-15T20:02:08.476Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797364202232-628",
+      "timestamp": "2026-12-15T19:50:02.232Z",
+      "actorEmail": "superadmin.samadhan@mp.gov.in",
+      "actorRole": "Super Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role Super Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797364176772-735",
+      "timestamp": "2026-12-15T19:49:36.772Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
       "id": "AUD-1796113104380-216",
       "timestamp": "2026-12-01T08:18:24.380Z",
       "actorEmail": "ps.samadhan@mp.gov.in",
@@ -29625,5 +29725,195 @@
     }
   ],
   "importJobs": [],
-  "resolutionReviews": {}
+  "resolutionReviews": {},
+  "documents": [
+    {
+      "id": "DOC-1797365132906",
+      "fileName": "sehore-field-inspection-sample.pdf",
+      "mimeType": "application/pdf",
+      "fileSizeBytes": 524,
+      "uploadedAt": "2026-12-15T20:05:32.906Z",
+      "uploadedBy": "ps.samadhan@mp.gov.in",
+      "district": "Bhopal",
+      "department": "Energy (MPMKVVCL)",
+      "linkedComplaintIds": [
+        "CM181-2026-1001"
+      ],
+      "previewDataUrl": "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxOTIgPj4Kc3RyZWFtCkJUCi9GMSAxMiBUZgo3MiA3MjAgVGQKKENNMTgxIEZpZWxkIEluc3BlY3Rpb24gUmVwb3J0IC0gU2Vob3JlIFBIRUQgV2FyZCA3IC0gSGFuZHB1bXAgbW90b3IgY29pbCBidXJuZWQgdHdpY2UgZHVlIHRvIDMtcGhhc2UgZmx1Y3R1YXRpb24uIFJlY29tbWVuZGVkIHZvbHRhZ2Ugc3RhYmlsaXplciBpbnN0YWxsYXRpb24uKSBUagpFVAplbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCA1CjAwMDAwMDAwMDAgNjU1MzUgZiAKdHJhaWxlcgo8PCAvU2l6ZSA1IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoyOTAKJSVFT0Y=",
+      "extractedText": "Structured PDF inspection/petition uploaded (sehore-field-inspection-sample.pdf, 524 bytes) scoped to Bhopal / Energy (MPMKVVCL). Note: PDF text stream appears compressed or scanned; configure GEMINI_API_KEY for live multimodal OCR or review original attachment side-by-side.",
+      "summary": "Uploaded PDF attachment (sehore-field-inspection-sample.pdf) queued for human officer review in Bhopal (Energy (MPMKVVCL)).",
+      "evidencePoints": [
+        "Valid %PDF attachment (1 KB) archived for Bhopal",
+        "Awaiting multimodal OCR / manual officer verification"
+      ],
+      "ocrMode": "structured-document-parser",
+      "verificationStatus": "Unverified — Requires Officer Review"
+    },
+    {
+      "id": "DOC-101",
+      "fileName": "Sehore_Kheri_Pump_Inspection_Log.pdf",
+      "mimeType": "application/pdf",
+      "fileSizeBytes": 18420,
+      "uploadedAt": "2026-11-26T09:15:00.000Z",
+      "uploadedBy": "collector.sehore@mp.gov.in",
+      "district": "Sehore",
+      "department": "PHE (Drinking Water)",
+      "linkedComplaintIds": [
+        "CMP-001",
+        "CMP-002"
+      ],
+      "extractedText": "DEMO FIELD REPORT: Inspection at Kheri Overhead Tank & Borewell #3 (Ichhawar Block, Sehore). Submersible starter coil insulation burnt due to 190V-265V evening feeder fluctuation. Two prior patch repairs lasted < 6 days. Recommended permanent 15 kVA AVR installation and distribution feeder load balancing.",
+      "summary": "Field inspection log confirming recurring borewell motor coil burnouts driven by feeder voltage fluctuations in Kheri, Sehore.",
+      "evidencePoints": [
+        "Starter coil thermal damage measured at 3-phase borewell #3",
+        "Evening feeder voltage drops below 190V during irrigation peak",
+        "Two temporary coil rewindings failed within 6 days"
+      ],
+      "ocrMode": "structured-document-parser",
+      "verificationStatus": "Verified by Officer",
+      "verifiedBy": "R.K. Deshmukh, Nodal Officer (District Officer)",
+      "verifiedAt": "2026-11-26T14:20:00.000Z",
+      "officerVerificationNote": "Cross-checked with PHE division logbook #PHE-SEH-44."
+    },
+    {
+      "id": "DOC-102",
+      "fileName": "Sagar_Khurai_100KVA_Feeder_Memo.png",
+      "mimeType": "image/png",
+      "fileSizeBytes": 24110,
+      "uploadedAt": "2026-11-28T11:40:00.000Z",
+      "uploadedBy": "dept.energy@mp.gov.in",
+      "district": "Sagar",
+      "department": "Energy (MPMKVVCL)",
+      "linkedComplaintIds": [
+        "CMP-006"
+      ],
+      "extractedText": "DEMO OCR EXTRACTION: Substation 33/11 kV Khurai Rural Feeder #4 trip register shows 11 overload trips between 18:00 and 22:30 over 9 days. Transformer oil temperature alarm triggered twice. Needs load split onto parallel 100 KVA unit.",
+      "summary": "Substation trip register scan indicating evening agricultural load exceeding 100 KVA transformer capacity in Khurai, Sagar.",
+      "evidencePoints": [
+        "11 evening overload trips logged on Khurai Feeder #4",
+        "Transformer thermal alarm recorded twice in 9 days"
+      ],
+      "ocrMode": "structured-document-parser",
+      "verificationStatus": "Unverified — Requires Officer Review"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "WF-001",
+      "name": "Rural Water Repeat Surge Escalation",
+      "enabled": true,
+      "description": "Escalate repeat PHE drinking water grievances with >= 2 repeat filings to District Officer within 24 hours.",
+      "condition": {
+        "district": "All",
+        "department": "PHE (Drinking Water)",
+        "category": "All",
+        "minRepeatCount": 2,
+        "minSeverity": "High"
+      },
+      "action": {
+        "alertSeverity": "Critical",
+        "assignToRole": "District Officer",
+        "escalationDeadlineHours": 24,
+        "requiresOfficerApproval": true,
+        "notifyChannels": [
+          "District Nodal Portal",
+          "Department Alert Feed"
+        ]
+      },
+      "createdBy": "ps.samadhan@mp.gov.in",
+      "createdAt": "2026-11-10T08:00:00.000Z",
+      "lastTriggeredAt": "2026-12-15T20:05:46.066Z",
+      "triggerCount": 5
+    },
+    {
+      "id": "WF-002",
+      "name": "Transformer Burnout & Energy Outage Triage",
+      "enabled": true,
+      "description": "Route Critical Energy & Transformer repeat grievances to Department Administrator for feeder audit within 12 hours.",
+      "condition": {
+        "district": "All",
+        "department": "Energy (MPMKVVCL)",
+        "category": "All",
+        "minRepeatCount": 2,
+        "minSeverity": "Critical"
+      },
+      "action": {
+        "alertSeverity": "Critical",
+        "assignToRole": "Department Administrator",
+        "escalationDeadlineHours": 12,
+        "requiresOfficerApproval": true,
+        "notifyChannels": [
+          "Engineering Division Queue",
+          "State Command Center"
+        ]
+      },
+      "createdBy": "superadmin.samadhan@mp.gov.in",
+      "createdAt": "2026-11-12T10:30:00.000Z",
+      "lastTriggeredAt": "2026-11-28T19:05:00.000Z",
+      "triggerCount": 3
+    },
+    {
+      "id": "WF-003",
+      "name": "Repeat Urban Drainage & Road Audit Rule",
+      "enabled": true,
+      "description": "Flag Urban Development complaints recurring 3+ times for inspection-evidence verification.",
+      "condition": {
+        "district": "Indore",
+        "department": "Urban Development & Municipal",
+        "category": "All",
+        "minRepeatCount": 3,
+        "minSeverity": "Medium"
+      },
+      "action": {
+        "alertSeverity": "High",
+        "assignToRole": "District Officer",
+        "escalationDeadlineHours": 48,
+        "requiresOfficerApproval": false,
+        "notifyChannels": [
+          "Municipal Engineering Cell"
+        ]
+      },
+      "createdBy": "ps.samadhan@mp.gov.in",
+      "createdAt": "2026-11-18T12:00:00.000Z",
+      "triggerCount": 2
+    }
+  ],
+  "workflowExecutions": [
+    {
+      "id": "WFX-1797365146066-992",
+      "ruleId": "WF-001",
+      "ruleName": "Rural Water Repeat Surge Escalation",
+      "triggeredAt": "2026-12-15T20:05:46.066Z",
+      "matchedComplaintRef": "CM181-2026-84102",
+      "district": "Sehore",
+      "assignedRole": "District Officer",
+      "escalationDeadlineHours": 24,
+      "approvalStatus": "Simulated Test Run",
+      "actorEmail": "ps.samadhan@mp.gov.in"
+    },
+    {
+      "id": "WFX-901",
+      "ruleId": "WF-001",
+      "ruleName": "Rural Water Repeat Surge Escalation",
+      "triggeredAt": "2026-11-29T16:10:00.000Z",
+      "matchedComplaintRef": "CM181-2026-84101",
+      "district": "Sehore",
+      "assignedRole": "District Officer",
+      "escalationDeadlineHours": 24,
+      "approvalStatus": "Awaiting Approval",
+      "actorEmail": "system-workflow-engine"
+    },
+    {
+      "id": "WFX-902",
+      "ruleId": "WF-002",
+      "ruleName": "Transformer Burnout & Energy Outage Triage",
+      "triggeredAt": "2026-11-28T19:05:00.000Z",
+      "matchedComplaintRef": "CM181-2026-84106",
+      "district": "Sagar",
+      "assignedRole": "Department Administrator",
+      "escalationDeadlineHours": 12,
+      "approvalStatus": "Awaiting Approval",
+      "actorEmail": "system-workflow-engine"
+    }
+  ]
 }

@@ -186,7 +186,6 @@ export interface GrievanceCluster {
   lastReportedAt: string;
   weeklyTrend: WeeklyClusterPoint[];
   aiAnalyzedAt?: string;
-  // Module 5 & 11 Explainability & Verification Fields
   confidenceLevel?: 'High' | 'Medium' | 'Low';
   confidenceExplanation?: string;
   alternativeExplanations?: string[];
@@ -443,4 +442,378 @@ export interface AnalyticsEvaluationResponse {
     scope: string;
     summary: string;
   }>;
+}
+
+// ---------------------------------------------------------------------------
+// SAMADHAN AI 2.0 DOMAIN TYPES (Modules 2-12)
+// ---------------------------------------------------------------------------
+
+export interface CopilotCitation {
+  refId: string;
+  recordType: 'Complaint' | 'Cluster' | 'Intervention';
+  district: string;
+  department: string;
+  snippet: string;
+  verificationTag: 'Observed Fact' | 'AI Hypothesis' | 'Officer Verified';
+}
+
+export interface CopilotResponse {
+  query: string;
+  language: 'en' | 'hi';
+  answer: string;
+  mode: 'gemini-interactions-grounded' | 'authorized-db-synthesis';
+  authorizedScope: string;
+  dateRange: string;
+  recordCountAnalyzed: number;
+  sources: string[];
+  citations: CopilotCitation[];
+  recommendedActions: string[];
+  uncertaintyNote: string;
+  generatedAt: string;
+}
+
+export interface MpDistrictBoundaryFeature {
+  type: 'Feature';
+  properties: {
+    district: string;
+    region: string;
+    division: string;
+  };
+  geometry: {
+    type: 'Polygon';
+    coordinates: number[][][];
+  };
+}
+
+export interface DigitalTwinInfrastructureAsset {
+  id: string;
+  name: string;
+  district: string;
+  serviceLayer: string;
+  department: string;
+  lat: number;
+  lng: number;
+  linkedComplaints: number;
+  repeatRate: number;
+  severity: SeverityLevel;
+  clusterId: string | null;
+}
+
+export interface DigitalTwinSnapshot {
+  windowLabel: string;
+  daysOffset: number;
+  totalComplaints: number;
+  repeatComplaints: number;
+  byDistrict: Record<string, { total: number; repeat: number; repeatRate: number }>;
+}
+
+export interface DigitalTwinResponse {
+  boundaryLicenseNote: string;
+  privacyNotice: string;
+  boundariesGeoJson: {
+    type: 'FeatureCollection';
+    features: MpDistrictBoundaryFeature[];
+  };
+  serviceLayers: string[];
+  districts: DistrictHotspotMetric[];
+  heatmapCells: Array<{
+    lat: number;
+    lng: number;
+    weight: number;
+    district: string;
+    department: string;
+    category: string;
+  }>;
+  infrastructureAssets: DigitalTwinInfrastructureAsset[];
+  historicalSnapshots: DigitalTwinSnapshot[];
+}
+
+export interface ForecastPoint {
+  period: string;
+  actual?: number;
+  projected: number;
+  lower80: number;
+  upper80: number;
+  lower95: number;
+  upper95: number;
+  isForecast: boolean;
+}
+
+export interface DistrictRiskIndicator {
+  district: string;
+  region: string;
+  current30dCount: number;
+  projectedNext14dCount: number;
+  repeatRatePct: number;
+  anomalyZScore: number;
+  riskTier: 'Critical' | 'Elevated' | 'Moderate' | 'Low';
+  primaryDriver: string;
+  estimatedConfidencePct: number;
+}
+
+export interface PredictiveAnalyticsResponse {
+  estimationDisclaimer: string;
+  methodology: string;
+  horizonDays: number;
+  forecastSeries: ForecastPoint[];
+  seasonalPatterns: Array<{
+    season: string;
+    months: string;
+    dominantCategories: string[];
+    relativeLoadIndex: number;
+    explanation: string;
+  }>;
+  emergingIssues: Array<{
+    id: string;
+    title: string;
+    district: string;
+    department: string;
+    velocityChangePct: number;
+    zScore: number;
+    signalType: string;
+  }>;
+  districtRisks: DistrictRiskIndicator[];
+}
+
+export type WhatIfScenarioType =
+  | 'increase_maintenance'
+  | 'schedule_inspection'
+  | 'delay_intervention'
+  | 'resolve_top_cluster';
+
+export interface WhatIfSimulationRequest {
+  scenario: WhatIfScenarioType;
+  district: string;
+  department: string;
+  intensityPct: number;
+  horizonDays: number;
+}
+
+export interface WhatIfSimulationResponse {
+  simulationDisclaimer: string;
+  scenario: WhatIfScenarioType;
+  scenarioTitle: string;
+  scopeLabel: string;
+  assumptions: string[];
+  baselineWeeklyComplaints: number;
+  simulatedWeeklyComplaints: number;
+  baselineRepeatRatePct: number;
+  simulatedRepeatRatePct: number;
+  estimatedPreventedComplaints: number;
+  uncertaintyBounds: {
+    optimisticPct: number;
+    expectedPct: number;
+    conservativePct: number;
+  };
+  comparisonSeries: Array<{
+    week: string;
+    baseline: number;
+    simulated: number;
+    lowerBound: number;
+    upperBound: number;
+  }>;
+}
+
+export type KnowledgeNodeType =
+  | 'complaint'
+  | 'category'
+  | 'department'
+  | 'district'
+  | 'cluster'
+  | 'rootCause'
+  | 'intervention';
+
+export interface KnowledgeGraphNode {
+  id: string;
+  label: string;
+  type: KnowledgeNodeType;
+  district?: string;
+  department?: string;
+  clusterId?: string;
+  severity?: SeverityLevel;
+  confidenceScore?: number;
+  meta: Record<string, string | number | boolean>;
+}
+
+export interface KnowledgeGraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  relationship: string;
+  evidence: string;
+  confidenceScore: number;
+}
+
+export interface KnowledgeGraphResponse {
+  nodes: KnowledgeGraphNode[];
+  edges: KnowledgeGraphEdge[];
+  stats: {
+    totalNodes: number;
+    totalEdges: number;
+    clustersRepresented: number;
+    complaintsSampled: number;
+  };
+}
+
+export interface DocumentIntelligenceRecord {
+  id: string;
+  fileName: string;
+  mimeType: 'application/pdf' | 'image/png' | 'image/jpeg' | 'image/webp';
+  fileSizeBytes: number;
+  uploadedAt: string;
+  uploadedBy: string;
+  district: string;
+  department: string;
+  linkedComplaintIds: string[];
+  previewDataUrl?: string;
+  extractedText: string;
+  summary: string;
+  evidencePoints: string[];
+  ocrMode: 'gemini-multimodal' | 'structured-document-parser';
+  verificationStatus: 'Unverified — Requires Officer Review' | 'Verified by Officer' | 'Flagged Discrepancy';
+  verifiedBy?: string;
+  verifiedAt?: string;
+  officerVerificationNote?: string;
+}
+
+export interface WorkflowRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  description: string;
+  condition: {
+    district: string;
+    department: string;
+    category: string;
+    minRepeatCount: number;
+    minSeverity: SeverityLevel;
+  };
+  action: {
+    alertSeverity: SeverityLevel;
+    assignToRole: UserRole;
+    escalationDeadlineHours: number;
+    requiresOfficerApproval: boolean;
+    notifyChannels: string[];
+  };
+  createdBy: string;
+  createdAt: string;
+  lastTriggeredAt?: string;
+  triggerCount: number;
+}
+
+export interface WorkflowExecutionLog {
+  id: string;
+  ruleId: string;
+  ruleName: string;
+  triggeredAt: string;
+  matchedComplaintRef: string;
+  district: string;
+  assignedRole: UserRole;
+  escalationDeadlineHours: number;
+  approvalStatus: 'Awaiting Approval' | 'Auto-Dispatched' | 'Simulated Test Run';
+  actorEmail: string;
+}
+
+export interface DepartmentScorecard {
+  department: string;
+  shortName: string;
+  totalGrievances: number;
+  repeatComplaints: number;
+  repeatComplaintPct: number;
+  resolvedPct: number;
+  resolutionQualityAvgScore: number;
+  ineffectiveClosuresCount: number;
+  recurringClustersCount: number;
+  verifiedClustersCount: number;
+  interventionsTotal: number;
+  interventionsCompleted: number;
+  interventionCompletionPct: number;
+  postInterventionRecurrencePct: number;
+  avgRepeatReductionPct: number;
+  historicalComparison: {
+    priorWindowPct: number;
+    currentWindowPct: number;
+    deltaPct: number;
+  };
+}
+
+export interface DepartmentScorecardsResponse {
+  methodologyNote: string;
+  dataLimitationsNote: string;
+  scorecards: DepartmentScorecard[];
+}
+
+export interface PublicTransparencyResponse {
+  portalDisclaimer: string;
+  privacyGuarantee: string;
+  methodologyNote: string;
+  generatedAt: string;
+  statewideSummary: {
+    totalAggregatedGrievances: number;
+    districtsCovered: number;
+    recurringClustersMonitored: number;
+    verifiedRootCauses: number;
+    activePreventiveActions: number;
+    completedInterventions: number;
+    avgPostInterventionReductionPct: number;
+  };
+  districtAggregates: Array<{
+    district: string;
+    region: string;
+    totalGrievances: number;
+    repeatRatePct: number;
+    activeClusters: number;
+    topIssueCategory: string;
+  }>;
+  categoryBreakdown: Array<{
+    category: string;
+    count: number;
+    sharePct: number;
+  }>;
+  monthlyTrend: Array<{
+    label: string;
+    total: number;
+    repeat: number;
+  }>;
+}
+
+export interface ActiveSessionRecord {
+  sid: string;
+  userId: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  districtScope: string;
+  issuedAt: string;
+  expiresAt: string;
+  lastSeenAt: string;
+  isDemoSession: boolean;
+  revoked: boolean;
+}
+
+export interface FailedLoginAttempt {
+  id: string;
+  timestamp: string;
+  email: string;
+  reason: string;
+  ip: string;
+}
+
+export interface SecurityOverviewResponse {
+  activeSessions: ActiveSessionRecord[];
+  failedAttempts: FailedLoginAttempt[];
+  suspiciousIndicators: Array<{
+    id: string;
+    severity: SeverityLevel;
+    indicator: string;
+    details: string;
+    detectedAt: string;
+  }>;
+  auditSummary: {
+    totalEvents: number;
+    allowedEvents: number;
+    deniedEvents: number;
+    activeSessionCount: number;
+    failedLoginCount: number;
+  };
 }

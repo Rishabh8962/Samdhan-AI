@@ -1,6 +1,12 @@
 import crypto from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
-import type { AuditLogEntry, UserAccount, UserRole } from '../src/types';
+import type {
+  ActiveSessionRecord,
+  AuditLogEntry,
+  FailedLoginAttempt,
+  UserAccount,
+  UserRole,
+} from '../src/types';
 
 // Runtime-ephemeral fallback if SESSION_SECRET is unset (never hardcoded secret)
 const TOKEN_SECRET =
@@ -17,6 +23,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'ingest:datasets',
     'manage:taxonomy',
     'manage:users',
+    'manage:workflows',
+    'manage:documents',
+    'security:admin',
     'read:audit',
     'export:reports',
   ],
@@ -28,6 +37,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'ingest:datasets',
     'manage:taxonomy',
     'manage:users',
+    'manage:workflows',
+    'manage:documents',
+    'security:admin',
     'read:audit',
     'export:reports',
   ],
@@ -38,6 +50,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'manage:interventions',
     'ingest:datasets',
     'manage:taxonomy',
+    'manage:workflows',
+    'manage:documents',
     'export:reports',
   ],
   'District Officer': [
@@ -45,6 +59,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'write:complaints',
     'verify:clusters',
     'manage:interventions',
+    'manage:documents',
     'export:reports',
   ],
   'Data Analyst': [
@@ -52,10 +67,16 @@ export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
     'write:complaints',
     'verify:clusters',
     'ingest:datasets',
+    'manage:documents',
     'export:reports',
   ],
   Auditor: ['read:all', 'read:audit', 'export:reports'],
 };
+
+// Active Session & Security Telemetry Registry
+const activeSessionsMap = new Map<string, ActiveSessionRecord>();
+const revokedSessionIds = new Set<string>();
+const failedLoginAttempts: FailedLoginAttempt[] = [];
 
 export function hashPassword(password: string, existingSalt?: string): string {
   const salt = existingSalt || crypto.randomBytes(16).toString('hex');
@@ -73,7 +94,8 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, expectedBuf);
 }
 
-interface TokenPayload {
+export interface TokenPayload {
+  sid: string;
   sub: string;
   email: string;
   name: string;
@@ -83,12 +105,21 @@ interface TokenPayload {
   exp: number;
 }
 
-export function signSessionToken(user: Omit<UserAccount, 'passwordHash'>): {
+export function signSessionToken(
+  user: Omit<UserAccount, 'passwordHash'>,
+  options?: { isDemoSession?: boolean },
+): {
   token: string;
   expiresAt: string;
+  sid: string;
 } {
+  const nowIso = new Date().toISOString();
   const expMs = Date.now() + 12 * 60 * 60 * 1000;
+  const expiresAt = new Date(expMs).toISOString();
+  const sid = `SES-${crypto.randomBytes(8).toString('hex')}`;
+
   const payload: TokenPayload = {
+    sid,
     sub: user.id,
     email: user.email,
     name: user.name,
@@ -97,11 +128,33 @@ export function signSessionToken(user: Omit<UserAccount, 'passwordHash'>): {
     districtScope: user.districtScope,
     exp: expMs,
   };
+
+  activeSessionsMap.set(sid, {
+    sid,
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    districtScope: user.districtScope,
+    issuedAt: nowIso,
+    expiresAt,
+    lastSeenAt: nowIso,
+    isDemoSession: Boolean(options?.isDemoSession),
+    revoked: false,
+  });
+
+  // Cap active session registry cleanly
+  if (activeSessionsMap.size > 150) {
+    const oldestKey = activeSessionsMap.keys().next().value;
+    if (oldestKey) activeSessionsMap.delete(oldestKey);
+  }
+
   const body = Buffer.from(JSON.stringify(payload), 'utf-8').toString('base64url');
   const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(body).digest('base64url');
   return {
     token: `${body}.${sig}`,
-    expiresAt: new Date(expMs).toISOString(),
+    expiresAt,
+    sid,
   };
 }
 
@@ -118,10 +171,51 @@ export function verifySessionToken(token: string): TokenPayload | null {
   try {
     const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf-8')) as TokenPayload;
     if (!parsed.exp || parsed.exp < Date.now()) return null;
+    if (parsed.sid && revokedSessionIds.has(parsed.sid)) return null;
+    if (parsed.sid) {
+      const existing = activeSessionsMap.get(parsed.sid);
+      if (existing) {
+        existing.lastSeenAt = new Date().toISOString();
+      }
+    }
     return parsed;
   } catch {
     return null;
   }
+}
+
+export function listActiveSessions(): ActiveSessionRecord[] {
+  const now = Date.now();
+  return Array.from(activeSessionsMap.values())
+    .filter((s) => new Date(s.expiresAt).getTime() > now)
+    .sort((a, b) => new Date(b.issuedAt).getTime() - new Date(a.issuedAt).getTime());
+}
+
+export function revokeSessionById(sid: string): ActiveSessionRecord | null {
+  revokedSessionIds.add(sid);
+  const rec = activeSessionsMap.get(sid);
+  if (rec) {
+    rec.revoked = true;
+    return rec;
+  }
+  return null;
+}
+
+export function recordFailedLogin(email: string, reason: string, ip = '127.0.0.1'): void {
+  failedLoginAttempts.unshift({
+    id: `FAIL-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    timestamp: new Date().toISOString(),
+    email,
+    reason,
+    ip,
+  });
+  if (failedLoginAttempts.length > 100) {
+    failedLoginAttempts.length = 100;
+  }
+}
+
+export function getFailedLogins(): FailedLoginAttempt[] {
+  return failedLoginAttempts.slice();
 }
 
 export function hasPermission(role: UserRole, permission: string): boolean {
@@ -174,7 +268,7 @@ export function requirePermission(
           permission,
           req.originalUrl,
           'DENIED',
-          'Missing or invalid Bearer authentication token.',
+          'Missing, expired, or revoked Bearer authentication token.',
         ),
       );
       res.status(401).json({ error: 'Authentication required. Please sign in to continue.' });
@@ -206,7 +300,7 @@ export function requirePermission(
 // Simple sliding-window in-memory rate limiter for API endpoints
 const rateBuckets = new Map<string, number[]>();
 
-export function apiRateLimiter(maxRequestsPerMin = 180) {
+export function apiRateLimiter(maxRequestsPerMin = 240) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     const now = Date.now();

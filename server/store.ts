@@ -3,6 +3,7 @@ import path from 'path';
 import type {
   AuditLogEntry,
   ComplaintRecord,
+  DocumentIntelligenceRecord,
   GrievanceCluster,
   ImportJobRecord,
   InterventionStatus,
@@ -10,6 +11,8 @@ import type {
   TaxonomyEntry,
   UserAccount,
   VerificationStatus,
+  WorkflowExecutionLog,
+  WorkflowRule,
 } from '../src/types';
 import {
   SEEDED_CLUSTERS,
@@ -38,7 +41,163 @@ export interface SamadhanDatabase {
   auditLogs: AuditLogEntry[];
   importJobs: ImportJobRecord[];
   resolutionReviews: Record<string, ResolutionReviewRecord>;
+  documents: DocumentIntelligenceRecord[];
+  workflows: WorkflowRule[];
+  workflowExecutions: WorkflowExecutionLog[];
 }
+
+const SEEDED_DOCUMENTS: DocumentIntelligenceRecord[] = [
+  {
+    id: 'DOC-101',
+    fileName: 'Sehore_Kheri_Pump_Inspection_Log.pdf',
+    mimeType: 'application/pdf',
+    fileSizeBytes: 18420,
+    uploadedAt: '2026-11-26T09:15:00.000Z',
+    uploadedBy: 'collector.sehore@mp.gov.in',
+    district: 'Sehore',
+    department: 'PHE (Drinking Water)',
+    linkedComplaintIds: ['CMP-001', 'CMP-002'],
+    extractedText:
+      'DEMO FIELD REPORT: Inspection at Kheri Overhead Tank & Borewell #3 (Ichhawar Block, Sehore). Submersible starter coil insulation burnt due to 190V-265V evening feeder fluctuation. Two prior patch repairs lasted < 6 days. Recommended permanent 15 kVA AVR installation and distribution feeder load balancing.',
+    summary:
+      'Field inspection log confirming recurring borewell motor coil burnouts driven by feeder voltage fluctuations in Kheri, Sehore.',
+    evidencePoints: [
+      'Starter coil thermal damage measured at 3-phase borewell #3',
+      'Evening feeder voltage drops below 190V during irrigation peak',
+      'Two temporary coil rewindings failed within 6 days',
+    ],
+    ocrMode: 'structured-document-parser',
+    verificationStatus: 'Verified by Officer',
+    verifiedBy: 'R.K. Deshmukh, Nodal Officer (District Officer)',
+    verifiedAt: '2026-11-26T14:20:00.000Z',
+    officerVerificationNote: 'Cross-checked with PHE division logbook #PHE-SEH-44.',
+  },
+  {
+    id: 'DOC-102',
+    fileName: 'Sagar_Khurai_100KVA_Feeder_Memo.png',
+    mimeType: 'image/png',
+    fileSizeBytes: 24110,
+    uploadedAt: '2026-11-28T11:40:00.000Z',
+    uploadedBy: 'dept.energy@mp.gov.in',
+    district: 'Sagar',
+    department: 'Energy (MPMKVVCL)',
+    linkedComplaintIds: ['CMP-006'],
+    extractedText:
+      'DEMO OCR EXTRACTION: Substation 33/11 kV Khurai Rural Feeder #4 trip register shows 11 overload trips between 18:00 and 22:30 over 9 days. Transformer oil temperature alarm triggered twice. Needs load split onto parallel 100 KVA unit.',
+    summary:
+      'Substation trip register scan indicating evening agricultural load exceeding 100 KVA transformer capacity in Khurai, Sagar.',
+    evidencePoints: [
+      '11 evening overload trips logged on Khurai Feeder #4',
+      'Transformer thermal alarm recorded twice in 9 days',
+    ],
+    ocrMode: 'structured-document-parser',
+    verificationStatus: 'Unverified — Requires Officer Review',
+  },
+];
+
+const SEEDED_WORKFLOWS: WorkflowRule[] = [
+  {
+    id: 'WF-001',
+    name: 'Rural Water Repeat Surge Escalation',
+    enabled: true,
+    description:
+      'Escalate repeat PHE drinking water grievances with >= 2 repeat filings to District Officer within 24 hours.',
+    condition: {
+      district: 'All',
+      department: 'PHE (Drinking Water)',
+      category: 'All',
+      minRepeatCount: 2,
+      minSeverity: 'High',
+    },
+    action: {
+      alertSeverity: 'Critical',
+      assignToRole: 'District Officer',
+      escalationDeadlineHours: 24,
+      requiresOfficerApproval: true,
+      notifyChannels: ['District Nodal Portal', 'Department Alert Feed'],
+    },
+    createdBy: 'ps.samadhan@mp.gov.in',
+    createdAt: '2026-11-10T08:00:00.000Z',
+    lastTriggeredAt: '2026-11-29T16:10:00.000Z',
+    triggerCount: 4,
+  },
+  {
+    id: 'WF-002',
+    name: 'Transformer Burnout & Energy Outage Triage',
+    enabled: true,
+    description:
+      'Route Critical Energy & Transformer repeat grievances to Department Administrator for feeder audit within 12 hours.',
+    condition: {
+      district: 'All',
+      department: 'Energy (MPMKVVCL)',
+      category: 'All',
+      minRepeatCount: 2,
+      minSeverity: 'Critical',
+    },
+    action: {
+      alertSeverity: 'Critical',
+      assignToRole: 'Department Administrator',
+      escalationDeadlineHours: 12,
+      requiresOfficerApproval: true,
+      notifyChannels: ['Engineering Division Queue', 'State Command Center'],
+    },
+    createdBy: 'superadmin.samadhan@mp.gov.in',
+    createdAt: '2026-11-12T10:30:00.000Z',
+    lastTriggeredAt: '2026-11-28T19:05:00.000Z',
+    triggerCount: 3,
+  },
+  {
+    id: 'WF-003',
+    name: 'Repeat Urban Drainage & Road Audit Rule',
+    enabled: true,
+    description:
+      'Flag Urban Development complaints recurring 3+ times for inspection-evidence verification.',
+    condition: {
+      district: 'Indore',
+      department: 'Urban Development & Municipal',
+      category: 'All',
+      minRepeatCount: 3,
+      minSeverity: 'Medium',
+    },
+    action: {
+      alertSeverity: 'High',
+      assignToRole: 'District Officer',
+      escalationDeadlineHours: 48,
+      requiresOfficerApproval: false,
+      notifyChannels: ['Municipal Engineering Cell'],
+    },
+    createdBy: 'ps.samadhan@mp.gov.in',
+    createdAt: '2026-11-18T12:00:00.000Z',
+    triggerCount: 2,
+  },
+];
+
+const SEEDED_WORKFLOW_EXECUTIONS: WorkflowExecutionLog[] = [
+  {
+    id: 'WFX-901',
+    ruleId: 'WF-001',
+    ruleName: 'Rural Water Repeat Surge Escalation',
+    triggeredAt: '2026-11-29T16:10:00.000Z',
+    matchedComplaintRef: 'CM181-2026-84101',
+    district: 'Sehore',
+    assignedRole: 'District Officer',
+    escalationDeadlineHours: 24,
+    approvalStatus: 'Awaiting Approval',
+    actorEmail: 'system-workflow-engine',
+  },
+  {
+    id: 'WFX-902',
+    ruleId: 'WF-002',
+    ruleName: 'Transformer Burnout & Energy Outage Triage',
+    triggeredAt: '2026-11-28T19:05:00.000Z',
+    matchedComplaintRef: 'CM181-2026-84106',
+    district: 'Sagar',
+    assignedRole: 'Department Administrator',
+    escalationDeadlineHours: 12,
+    approvalStatus: 'Awaiting Approval',
+    actorEmail: 'system-workflow-engine',
+  },
+];
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 
@@ -67,6 +226,9 @@ function createSeedDatabase(): SamadhanDatabase {
     auditLogs: structuredClone(SEEDED_AUDIT_LOGS),
     importJobs: [],
     resolutionReviews: {},
+    documents: structuredClone(SEEDED_DOCUMENTS),
+    workflows: structuredClone(SEEDED_WORKFLOWS),
+    workflowExecutions: structuredClone(SEEDED_WORKFLOW_EXECUTIONS),
   };
 }
 
@@ -93,9 +255,20 @@ export function loadDatabase(): SamadhanDatabase {
           interventions: parsed.interventions,
           users: parsed.users,
           taxonomy: parsed.taxonomy,
-          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : structuredClone(SEEDED_AUDIT_LOGS),
+          auditLogs: Array.isArray(parsed.auditLogs)
+            ? parsed.auditLogs
+            : structuredClone(SEEDED_AUDIT_LOGS),
           importJobs: Array.isArray(parsed.importJobs) ? parsed.importJobs : [],
           resolutionReviews: parsed.resolutionReviews || {},
+          documents: Array.isArray(parsed.documents)
+            ? parsed.documents
+            : structuredClone(SEEDED_DOCUMENTS),
+          workflows: Array.isArray(parsed.workflows)
+            ? parsed.workflows
+            : structuredClone(SEEDED_WORKFLOWS),
+          workflowExecutions: Array.isArray(parsed.workflowExecutions)
+            ? parsed.workflowExecutions
+            : structuredClone(SEEDED_WORKFLOW_EXECUTIONS),
         };
         return memoryCache;
       }
@@ -325,12 +498,18 @@ export function updateInterventionRecord(
   if (updates.status) {
     iv.status = updates.status;
     if (
-      (updates.status === 'In Progress' || updates.status === 'Approved' || updates.status === 'Action Planned') &&
+      (updates.status === 'In Progress' ||
+        updates.status === 'Approved' ||
+        updates.status === 'Action Planned') &&
       !iv.startedAt
     ) {
       iv.startedAt = nowIso;
     }
-    if (updates.status === 'Completed' || updates.status === 'Verified' || updates.status === 'Monitoring') {
+    if (
+      updates.status === 'Completed' ||
+      updates.status === 'Verified' ||
+      updates.status === 'Monitoring'
+    ) {
       if (!iv.startedAt) iv.startedAt = nowIso;
       if (!iv.completedAt) iv.completedAt = nowIso;
       const postWeekly =
