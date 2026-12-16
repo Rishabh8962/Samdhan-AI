@@ -73,6 +73,7 @@ import type {
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '5mb' }));
 
   // Baseline security headers (allow same-origin mic only when user initiates voice input)

@@ -302,7 +302,7 @@ const rateBuckets = new Map<string, number[]>();
 
 export function apiRateLimiter(maxRequestsPerMin = 240) {
   return (req: Request, res: Response, next: NextFunction): void => {
-    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();
     const windowStart = now - 60_000;
     const timestamps = (rateBuckets.get(ip) || []).filter((t) => t > windowStart);

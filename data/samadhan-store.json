@@ -29544,6 +29544,26 @@
   ],
   "auditLogs": [
     {
+      "id": "AUD-1797416258858-58",
+      "timestamp": "2026-12-16T10:17:38.858Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797416088543-607",
+      "timestamp": "2026-12-16T10:14:48.543Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
       "id": "AUD-1797415630061-460",
       "timestamp": "2026-12-16T10:07:10.061Z",
       "actorEmail": "ps.samadhan@mp.gov.in",

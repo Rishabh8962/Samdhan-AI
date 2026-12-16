@@ -484,9 +484,41 @@ test('Vercel compatibility: /api/public/config returns runtime config without le
     assert.equal(typeof cfgJson.geminiConfigured, 'boolean');
     assert.equal('geminiApiKey' in cfgJson, false);
 
-    // Verify Vercel serverless entrypoint mounts and normalizes missing /api prefix
-    const { default: vercelHandler } = await import('../api/index');
+    // Verify Vercel serverless handler handles rewritten __samadhan_path + pre-parsed req.body for login
+    const http = await import('http');
+    const { default: vercelHandler } = await import('../server/vercelHandler');
     assert.equal(typeof vercelHandler, 'function');
+
+    const srv = http.createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        if (chunks.length > 0) {
+          (req as typeof req & { body?: unknown }).body = JSON.parse(
+            Buffer.concat(chunks).toString('utf-8'),
+          );
+        }
+        vercelHandler(req, res);
+      });
+    });
+
+    await new Promise<void>((resolve) => srv.listen(0, '127.0.0.1', () => resolve()));
+    try {
+      const port = (srv.address() as AddressInfo).port;
+      const demoViaRewrite = await fetch(
+        `http://127.0.0.1:${port}/api/index.mjs?__samadhan_path=auth/demo-session`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'State Administrator' }),
+        },
+      );
+      assert.equal(demoViaRewrite.status, 200);
+      const demoJson = (await demoViaRewrite.json()) as { token?: string };
+      assert.ok(demoJson.token && demoJson.token.includes('.'));
+    } finally {
+      await new Promise<void>((resolve) => srv.close(() => resolve()));
+    }
   } finally {
     if (prevMaps === undefined) {
       delete process.env.GOOGLE_MAPS_API_KEY;
