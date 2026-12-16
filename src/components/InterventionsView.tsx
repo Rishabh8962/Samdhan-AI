@@ -142,18 +142,18 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header & Impact Summary Strip */}
-      <section className="navy-glass rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-slate-900">
               Preventive Interventions &amp; 11-Stage Lifecycle Tracking
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Review recommendations, manage departmental execution from approval to monitoring &amp; verification, and measure repeat-complaint reduction
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-900/80 border border-slate-700/80 rounded-lg">
+          <div className="flex flex-wrap items-center gap-1 p-1 neu-well rounded-xl">
             {STATUS_TABS.filter(
               (tab) =>
                 tab === 'All' ||
@@ -170,10 +170,10 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                   key={tab}
                   type="button"
                   onClick={() => setStatusFilter(tab)}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap tabular-nums ${
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap tabular-nums ${
                     statusFilter === tab
                       ? 'bg-sky-600 text-white shadow-sm'
-                      : 'text-slate-300 hover:text-white'
+                      : 'text-slate-700 hover:text-slate-900'
                   }`}
                 >
                   {tab} ({count})
@@ -183,30 +183,30 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-slate-800">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-slate-300/70">
           <div>
-            <div className="text-xs text-slate-400">Awaiting Officer Review</div>
-            <div className="text-xl font-semibold text-sky-300 font-mono tabular-nums mt-1">
+            <div className="text-xs text-slate-600">Awaiting Officer Review</div>
+            <div className="text-xl font-semibold text-sky-700 font-mono tabular-nums mt-1">
               {interventions.filter((i) => ['Identified', 'Awaiting Review'].includes(i.status)).length}
             </div>
           </div>
           <div>
-            <div className="text-xs text-slate-400">Active Field Execution</div>
-            <div className="text-xl font-semibold text-amber-300 font-mono tabular-nums mt-1">
+            <div className="text-xs text-slate-600">Active Field Execution</div>
+            <div className="text-xl font-semibold text-amber-700 font-mono tabular-nums mt-1">
               {interventions.filter((i) =>
                 ['Approved', 'Under Investigation', 'Action Planned', 'In Progress'].includes(i.status),
               ).length}
             </div>
           </div>
           <div>
-            <div className="text-xs text-slate-400">Avg. Repeat Reduction (Completed/Verified)</div>
-            <div className="text-xl font-semibold text-emerald-300 font-mono tabular-nums mt-1">
+            <div className="text-xs text-slate-600">Avg. Repeat Reduction (Completed/Verified)</div>
+            <div className="text-xl font-semibold text-emerald-700 font-mono tabular-nums mt-1">
               {avgReduction}%
             </div>
           </div>
           <div>
-            <div className="text-xs text-slate-400">Est. Repeat Filings Prevented</div>
-            <div className="text-xl font-semibold text-slate-100 font-mono tabular-nums mt-1">
+            <div className="text-xs text-slate-600">Est. Repeat Filings Prevented</div>
+            <div className="text-xl font-semibold text-slate-900 font-mono tabular-nums mt-1">
               {totalPrevented}
             </div>
           </div>
@@ -215,33 +215,33 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
 
       {/* Before vs After Impact Measurement Chart */}
       {impactChartData.length > 0 && (
-        <section className="navy-glass rounded-xl p-5">
+        <section className="navy-glass rounded-2xl p-5">
           <div className="mb-3">
-            <h3 className="text-base font-semibold text-slate-100">
+            <h3 className="text-base font-semibold text-slate-900">
               Before vs. After Weekly Complaint Volume
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Comparing baseline weekly complaint inflow prior to intervention against post-intervention weekly volume
             </p>
           </div>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={impactChartData} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={{ stroke: '#334155' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#94a3b8' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0f172a',
-                    borderColor: '#334155',
+                    backgroundColor: '#ffffff',
+                    borderColor: '#cbd5e1',
                     borderRadius: '8px',
                     fontSize: '12px',
-                    color: '#f1f5f9',
+                    color: '#0f172a',
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', color: '#cbd5e1' }} />
+                <Legend wrapperStyle={{ fontSize: '12px', color: '#334155' }} />
                 <Bar dataKey="baseline" name="Baseline Weekly Complaints" fill="#64748b" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="post" name="Post-Intervention Weekly" fill="#34d399" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="post" name="Post-Intervention Weekly" fill="#059669" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -249,18 +249,18 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
       )}
 
       {error && (
-        <div className="bg-rose-500/15 border border-rose-400/30 rounded-lg p-4 text-xs text-rose-200">
+        <div className="bg-rose-50 border border-rose-300 rounded-xl p-4 text-xs text-rose-800">
           {error}
         </div>
       )}
 
       {/* Interventions Action Queue */}
       {loading ? (
-        <div className="navy-glass rounded-xl p-8 text-center text-sm text-slate-400">
+        <div className="navy-glass rounded-2xl p-8 text-center text-sm text-slate-600">
           Loading preventive interventions...
         </div>
       ) : visibleItems.length === 0 ? (
-        <div className="navy-glass rounded-xl p-8 text-center text-sm text-slate-400">
+        <div className="navy-glass rounded-2xl p-8 text-center text-sm text-slate-600">
           No interventions in "{statusFilter}" status.
         </div>
       ) : (
@@ -270,12 +270,12 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
             return (
               <article
                 key={iv.id}
-                className="navy-glass rounded-xl p-5 space-y-4"
+                className="navy-glass rounded-2xl p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <div className="text-xs text-slate-400 flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-semibold text-sky-300">{iv.id}</span>
+                    <div className="text-xs text-slate-600 flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-semibold text-sky-700">{iv.id}</span>
                       <span aria-hidden="true">&middot;</span>
                       <span>{iv.district}</span>
                       <span aria-hidden="true">&middot;</span>
@@ -283,8 +283,8 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                       <span aria-hidden="true">&middot;</span>
                       <span>Priority: {iv.priority}</span>
                     </div>
-                    <h3 className="text-base font-semibold text-slate-100 mt-1">{iv.title}</h3>
-                    <div className="text-xs text-slate-300 mt-0.5">
+                    <h3 className="text-base font-semibold text-slate-900 mt-1">{iv.title}</h3>
+                    <div className="text-xs text-slate-600 mt-0.5">
                       Linked Cluster: {iv.clusterTitle} &middot; Nodal Officer: {iv.nodalOfficer} &middot;{' '}
                       {iv.estimatedCostBand}
                     </div>
@@ -294,12 +294,12 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                     <span
                       className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
                         ['Completed', 'Verified'].includes(iv.status)
-                          ? 'text-emerald-300'
+                          ? 'text-emerald-700'
                           : ['In Progress', 'Monitoring', 'Approved', 'Action Planned', 'Under Investigation'].includes(iv.status)
-                            ? 'text-amber-300'
+                            ? 'text-amber-700'
                             : iv.status === 'Awaiting Review'
-                              ? 'text-sky-300'
-                              : 'text-rose-300'
+                              ? 'text-sky-700'
+                              : 'text-rose-700'
                       }`}
                     >
                       {['Completed', 'Verified'].includes(iv.status) && <CheckCircle2 className="w-4 h-4" />}
@@ -309,33 +309,33 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                       {iv.status}
                     </span>
                     {['Completed', 'Monitoring', 'Verified'].includes(iv.status) && (
-                      <div className="text-xs font-mono text-emerald-300 font-semibold mt-1 tabular-nums">
+                      <div className="text-xs font-mono text-emerald-700 font-semibold mt-1 tabular-nums">
                         -{iv.repeatReductionPct}% repeat ({iv.preventedComplaintsEst} prevented)
                       </div>
                     )}
                   </div>
                 </div>
 
-                <p className="text-sm text-slate-200 leading-relaxed bg-slate-900/70 border border-slate-700/80 rounded-lg p-3.5">
+                <p className="text-sm text-slate-800 leading-relaxed neu-well rounded-xl p-3.5">
                   {iv.actionPlan}
                 </p>
 
                 {iv.fieldNotes.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="text-xs font-semibold text-slate-300">
+                    <div className="text-xs font-semibold text-slate-700">
                       Execution &amp; Verification Log
                     </div>
                     <div className="space-y-1">
                       {iv.fieldNotes.map((fn) => (
-                        <div key={fn.id} className="text-xs text-slate-300 flex gap-2">
-                          <span className="font-mono text-slate-400 shrink-0 tabular-nums">
+                        <div key={fn.id} className="text-xs text-slate-700 flex gap-2">
+                          <span className="font-mono text-slate-500 shrink-0 tabular-nums">
                             {new Date(fn.timestamp).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
                             })}
                           </span>
                           <span>
-                            <strong className="text-slate-100">{fn.author}:</strong> {fn.note}
+                            <strong className="text-slate-900">{fn.author}:</strong> {fn.note}
                           </span>
                         </div>
                       ))}
@@ -344,7 +344,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                 )}
 
                 {canManage && (
-                  <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="pt-3 border-t border-slate-300/70 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2 flex-1 min-w-[240px]">
                       <input
                         type="text"
@@ -360,7 +360,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                         type="button"
                         disabled={isBusy || !(noteInputs[iv.id] || '').trim()}
                         onClick={() => handleTransition(iv, undefined, noteInputs[iv.id])}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium neu-btn text-slate-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
                       >
                         <MessageSquarePlus className="w-3.5 h-3.5" />
                         Log Note
@@ -380,7 +380,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                                 'Approved by Administrator for action planning and field mobilization.',
                               )
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 disabled:opacity-60 whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 disabled:opacity-60 whitespace-nowrap shadow-sm"
                           >
                             <ClipboardCheck className="w-3.5 h-3.5" />
                             Approve Plan
@@ -395,7 +395,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                                 'Fast-tracked directly into district field execution.',
                               )
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-amber-600 text-white rounded-lg hover:bg-amber-500 disabled:opacity-60 whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-amber-600 text-white rounded-lg hover:bg-amber-500 disabled:opacity-60 whitespace-nowrap shadow-sm"
                           >
                             <PlayCircle className="w-3.5 h-3.5" />
                             Start Action
@@ -406,7 +406,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                             onClick={() =>
                               handleTransition(iv, 'Rejected', 'Rejected during administrative review.')
                             }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium border border-slate-600 text-slate-200 rounded-lg hover:bg-slate-800 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium neu-btn text-slate-700 rounded-lg whitespace-nowrap"
                           >
                             <XCircle className="w-3.5 h-3.5" />
                             Reject
@@ -425,7 +425,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                               'District engineering / field team mobilized on site.',
                             )
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 whitespace-nowrap shadow-sm"
                         >
                           <PlayCircle className="w-3.5 h-3.5" />
                           Begin Field Execution
@@ -436,7 +436,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                         <div className="flex items-center gap-2">
                           <label
                             htmlFor={`post-count-${iv.id}`}
-                            className="text-xs text-slate-300 whitespace-nowrap"
+                            className="text-xs text-slate-700 whitespace-nowrap"
                           >
                             Post-Action Weekly:
                           </label>
@@ -464,7 +464,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                                 `Intervention completed; post-action weekly complaints measured at ${postCounts[iv.id] ?? 0}.`,
                               )
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 disabled:opacity-60 whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 disabled:opacity-60 whitespace-nowrap shadow-sm"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Mark Completed
@@ -484,7 +484,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                                 'Placed into 14-day post-action repeat-complaint monitoring window.',
                               )
                             }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 whitespace-nowrap shadow-sm"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             Monitor 14 Days
@@ -499,7 +499,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                                 'Verified sustained complaint reduction and zero recurrence.',
                               )
                             }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 whitespace-nowrap shadow-sm"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Verify Impact
@@ -519,7 +519,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                                 'Monitoring period passed with confirmed reduction in repeat filings.',
                               )
                             }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 whitespace-nowrap shadow-sm"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Confirm Verified
@@ -534,7 +534,7 @@ export const InterventionsView: React.FC<InterventionsViewProps> = ({
                                 'Post-intervention repeat complaints detected; reopened for corrective action.',
                               )
                             }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium border border-rose-400/40 text-rose-200 rounded-lg hover:bg-rose-500/15 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-rose-50 border border-rose-300 text-rose-800 rounded-lg hover:bg-rose-100 whitespace-nowrap"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             Reopen

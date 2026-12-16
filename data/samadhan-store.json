@@ -29544,6 +29544,56 @@
   ],
   "auditLogs": [
     {
+      "id": "AUD-1797415055567-974",
+      "timestamp": "2026-12-16T09:57:35.567Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "copilot:query",
+      "resource": "en",
+      "outcome": "ALLOWED",
+      "details": "Queried Copilot (authorized-db-synthesis) across 520 scoped records."
+    },
+    {
+      "id": "AUD-1797415043520-562",
+      "timestamp": "2026-12-16T09:57:23.520Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797414991264-256",
+      "timestamp": "2026-12-16T09:56:31.264Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
+      "id": "AUD-1797413574239-81",
+      "timestamp": "2026-12-16T09:32:54.239Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:logout",
+      "resource": "SES-6179dc871409d7bf",
+      "outcome": "ALLOWED",
+      "details": "Officer explicitly signed out and revoked Bearer session."
+    },
+    {
+      "id": "AUD-1797413393719-108",
+      "timestamp": "2026-12-16T09:29:53.719Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
       "id": "AUD-1797365240109-735",
       "timestamp": "2026-12-15T20:07:20.109Z",
       "actorEmail": "ps.samadhan@mp.gov.in",

@@ -43,8 +43,8 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
 
   const sheenX = useSpring(useTransform(pointerX, [-0.5, 0.5], [15, 85]), springConfig);
   const sheenY = useSpring(useTransform(pointerY, [-0.5, 0.5], [15, 85]), springConfig);
-  const sheenOpacity = useSpring(useTransform(hovering, [0, 1], [0, 0.24]), springConfig);
-  const sheenBackground = useMotionTemplate`radial-gradient(460px circle at ${sheenX}% ${sheenY}%, rgba(125, 211, 252, 0.34), rgba(56, 189, 248, 0.08) 42%, transparent 72%)`;
+  const sheenOpacity = useSpring(useTransform(hovering, [0, 1], [0, 0.34]), springConfig);
+  const sheenBackground = useMotionTemplate`radial-gradient(460px circle at ${sheenX}% ${sheenY}%, rgba(255, 255, 255, 0.72), rgba(56, 189, 248, 0.14) 42%, transparent 72%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (disabled || !cardRef.current) return;
@@ -202,11 +202,11 @@ export const ScrollProgressBeam: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 inset-x-0 z-50 h-[3px] bg-slate-900/40 pointer-events-none"
+      className="fixed top-0 inset-x-0 z-50 h-[3px] bg-slate-300/60 pointer-events-none"
     >
       <motion.div
         style={{ scaleX, transformOrigin: '0% 50%' }}
-        className="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500 shadow-[0_0_12px_rgba(56,189,248,0.65)]"
+        className="h-full bg-gradient-to-r from-sky-500 via-cyan-500 to-blue-600 shadow-[0_0_10px_rgba(2,132,199,0.45)]"
       />
     </div>
   );

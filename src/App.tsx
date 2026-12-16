@@ -353,16 +353,16 @@ export default function App() {
 
   const renderSidebarContent = (isMobile = false) => (
     <>
-      <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
+      <div className="px-5 py-4 border-b border-slate-300/70 flex items-center justify-between">
         <button
           type="button"
           onClick={() => setPage('landing')}
           className="text-left group"
         >
-          <div className="text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap group-hover:text-sky-300 transition-colors">
+          <div className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap group-hover:text-sky-700 transition-colors">
             Samadhan AI 2.0
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-500 mt-0.5">
             MP CM Helpline 181 Intelligence
           </div>
         </button>
@@ -371,7 +371,7 @@ export default function App() {
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setMobileMenuOpen(false)}
-            className="p-1.5 text-slate-300 hover:text-white"
+            className="p-1.5 text-slate-600 hover:text-slate-900 rounded-lg neu-btn"
           >
             <X className="w-4 h-4" />
           </button>
@@ -381,7 +381,7 @@ export default function App() {
       <nav className="flex-1 px-3 py-3 space-y-4 overflow-y-auto">
         {NAV_GROUPS.map((group) => (
           <div key={group.heading} className="space-y-1">
-            <div className="px-3 text-[10px] font-semibold uppercase tracking-wider text-sky-300/75">
+            <div className="px-3 text-[10px] font-semibold uppercase tracking-wider text-sky-700/85">
               {group.heading}
             </div>
             {group.items.map((item) => {
@@ -396,10 +396,10 @@ export default function App() {
                     setActiveModule(item.id);
                     if (isMobile) setMobileMenuOpen(false);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg transition-colors text-left whitespace-nowrap ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl transition-all text-left whitespace-nowrap ${
                     isActive
-                      ? 'bg-sky-600/90 text-white shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                      ? 'bg-sky-600 text-white shadow-[4px_4px_10px_rgba(2,132,199,0.32),-3px_-3px_8px_rgba(255,255,255,0.7)]'
+                      : 'text-slate-700 hover:bg-white/60 hover:text-slate-900'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -411,11 +411,11 @@ export default function App() {
         ))}
       </nav>
 
-      <div className="px-4 py-3.5 border-t border-slate-800/80 text-xs space-y-2.5">
-        <div className="bg-slate-900/70 border border-slate-700/70 rounded-lg p-3 space-y-1">
-          <div className="font-semibold text-slate-100 truncate">{officerSession.name}</div>
-          <div className="text-sky-300 text-[11px] truncate">{officerSession.role}</div>
-          <div className="text-slate-400 text-[11px] truncate">{officerSession.districtScope}</div>
+      <div className="px-4 py-3.5 border-t border-slate-300/70 text-xs space-y-2.5">
+        <div className="neu-well rounded-xl p-3 space-y-1">
+          <div className="font-semibold text-slate-900 truncate">{officerSession.name}</div>
+          <div className="text-sky-700 font-medium text-[11px] truncate">{officerSession.role}</div>
+          <div className="text-slate-500 text-[11px] truncate">{officerSession.districtScope}</div>
           <label htmlFor={`role-switch-${isMobile ? 'm' : 'd'}`} className="sr-only">
             Switch active RBAC demo role
           </label>
@@ -423,7 +423,7 @@ export default function App() {
             id={`role-switch-${isMobile ? 'm' : 'd'}`}
             value={officerSession.role}
             onChange={(e) => handleRoleSwitch(e.target.value as UserRole)}
-            className="mt-1.5 w-full px-2 py-1 text-[11px] navy-input rounded"
+            className="mt-1.5 w-full px-2 py-1 text-[11px] navy-input rounded-lg"
           >
             {ALL_ROLES.map((r) => (
               <option key={r} value={r}>
@@ -436,9 +436,9 @@ export default function App() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors"
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold neu-btn rounded-xl transition-colors"
         >
-          <LogOut className="w-3.5 h-3.5" />
+          <LogOut className="w-3.5 h-3.5 text-slate-700" />
           Sign Out
         </button>
       </div>
@@ -447,11 +447,11 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen navy-canvas-bg text-slate-100 flex">
-        {/* Desktop Navy Glass Sidebar */}
+      <div className="min-h-screen navy-canvas-bg text-slate-900 flex">
+        {/* Desktop Light Neumorphic Sidebar */}
         <aside
           aria-label="Primary Navigation"
-          className="hidden lg:flex lg:flex-col lg:w-64 navy-sidebar text-slate-100 shrink-0 sticky top-0 h-screen"
+          className="hidden lg:flex lg:flex-col lg:w-64 navy-sidebar text-slate-900 shrink-0 sticky top-0 h-screen"
         >
           {renderSidebarContent(false)}
         </aside>
@@ -464,7 +464,7 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"
+                className="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"
                 onClick={() => setMobileMenuOpen(false)}
               />
               <motion.aside
@@ -472,7 +472,7 @@ export default function App() {
                 animate={{ x: 0 }}
                 exit={{ x: -272 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                className="relative w-64 navy-sidebar text-slate-100 h-full flex flex-col z-10"
+                className="relative w-64 navy-sidebar text-slate-900 h-full flex flex-col z-10"
               >
                 {renderSidebarContent(true)}
               </motion.aside>
@@ -485,17 +485,17 @@ export default function App() {
         {mapsQuotaExceeded && (
           <div
             role="alert"
-            className="sticky top-0 z-40 bg-amber-500/15 border-b border-amber-400/35 px-4 sm:px-8 py-2.5 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2"
+            className="sticky top-0 z-40 bg-amber-100 border-b border-amber-300 px-4 sm:px-8 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2"
           >
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
               <span>
                 The free demo Google Maps quota has been exceeded.{' '}
                 <a
                   href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold underline text-amber-200 hover:text-white"
+                  className="font-semibold underline text-amber-800 hover:text-amber-950"
                 >
                   Learn how to resolve Maps quota limits
                 </a>
@@ -504,32 +504,32 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMapsQuotaExceeded(false)}
-              className="text-xs font-medium text-amber-200 hover:underline"
+              className="text-xs font-medium text-amber-800 hover:underline"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* Top Navy Glass Bar */}
-        <header className="navy-sidebar border-b border-slate-800/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-30 print:hidden">
+        {/* Top Light Neumorphic Bar */}
+        <header className="navy-sidebar border-b border-slate-300/70 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-30 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 text-slate-200 hover:text-white rounded-md hover:bg-slate-800"
+              className="lg:hidden p-2 text-slate-700 hover:text-slate-900 rounded-lg neu-btn"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="font-semibold text-sky-300 whitespace-nowrap hidden sm:inline">
+              <span className="font-semibold text-sky-700 whitespace-nowrap hidden sm:inline">
                 Samadhan AI
               </span>
-              <span className="text-slate-600 hidden sm:inline" aria-hidden="true">
+              <span className="text-slate-400 hidden sm:inline" aria-hidden="true">
                 /
               </span>
-              <h1 className="font-semibold text-slate-100 truncate">
+              <h1 className="font-semibold text-slate-900 truncate">
                 {VIEW_TITLES[activeModule]}
               </h1>
             </div>
@@ -539,18 +539,18 @@ export default function App() {
             <button
               type="button"
               onClick={() => setPage('public')}
-              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg transition-colors whitespace-nowrap"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium neu-btn rounded-xl transition-colors whitespace-nowrap"
             >
-              <Globe className="w-3.5 h-3.5 text-emerald-400" />
+              <Globe className="w-3.5 h-3.5 text-emerald-600" />
               Public Portal
             </button>
 
             <button
               type="button"
               onClick={() => setCopilotDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold neu-btn text-sky-800 rounded-xl transition-colors whitespace-nowrap"
             >
-              <Bot className="w-3.5 h-3.5 text-sky-300" />
+              <Bot className="w-3.5 h-3.5 text-sky-600" />
               AI Copilot
             </button>
 
@@ -558,7 +558,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={openLiveNlpIngest}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-sky-600 text-white rounded-xl hover:bg-sky-700 shadow-[4px_4px_12px_rgba(2,132,199,0.32)] transition-colors whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Analyze New Complaint</span>
@@ -697,7 +697,7 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex justify-end"
+            className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex justify-end"
             role="dialog"
             aria-modal="true"
             aria-label="AI Governance Copilot Drawer"
@@ -707,15 +707,15 @@ export default function App() {
               animate={{ x: 0 }}
               exit={{ x: 460 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="navy-sidebar w-full max-w-xl h-full overflow-y-auto border-l border-slate-700/80 p-6 space-y-5 shadow-2xl"
+              className="navy-sidebar w-full max-w-xl h-full overflow-y-auto border-l border-white/80 p-6 space-y-5 shadow-2xl"
             >
-              <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-800">
+              <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-300/70">
                 <div>
-                  <div className="text-xs font-semibold text-sky-300 flex items-center gap-1.5">
+                  <div className="text-xs font-semibold text-sky-700 flex items-center gap-1.5">
                     <Bot className="w-4 h-4" />
                     Global AI Governance Copilot
                   </div>
-                  <h2 className="text-base font-semibold text-slate-100 mt-0.5">
+                  <h2 className="text-base font-semibold text-slate-900 mt-0.5">
                     Hindi &amp; English Decision Assistant
                   </h2>
                 </div>
@@ -723,7 +723,7 @@ export default function App() {
                   type="button"
                   aria-label="Close Copilot drawer"
                   onClick={() => setCopilotDrawerOpen(false)}
-                  className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+                  className="p-1.5 text-slate-600 hover:text-slate-900 rounded-lg neu-btn"
                 >
                   <X className="w-5 h-5" />
                 </button>

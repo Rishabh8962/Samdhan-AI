@@ -188,17 +188,17 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
 
   return (
     <div className="space-y-6">
-      <section className="navy-glass rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 mb-1">
               <FileText className="w-4 h-4" />
               Multimodal OCR &amp; Evidence Verification
             </div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-slate-900">
               Document Intelligence &amp; Field Evidence OCR
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Extract text from scanned field reports and photos with magic-byte validation, automatic PII masking, and mandatory officer verification
             </p>
           </div>
@@ -209,11 +209,11 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                 type="button"
                 disabled={uploading}
                 onClick={handleUploadSamplePdf}
-                className="px-3 py-2 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg disabled:opacity-50"
+                className="px-3 py-2 text-xs font-medium neu-btn text-slate-800 rounded-lg disabled:opacity-50"
               >
                 Generate Sample PDF
               </button>
-              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 cursor-pointer shadow-sm">
                 {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                 {uploading ? 'Extracting OCR...' : 'Upload PDF / Image'}
                 <input
@@ -227,9 +227,9 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-300/70">
           <div>
-            <label htmlFor="doc-dist" className="block text-[11px] font-medium text-slate-300 mb-1">
+            <label htmlFor="doc-dist" className="block text-[11px] font-medium text-slate-700 mb-1">
               District Tag
             </label>
             <select
@@ -244,7 +244,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
             </select>
           </div>
           <div>
-            <label htmlFor="doc-dept" className="block text-[11px] font-medium text-slate-300 mb-1">
+            <label htmlFor="doc-dept" className="block text-[11px] font-medium text-slate-700 mb-1">
               Department Tag
             </label>
             <select
@@ -259,7 +259,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
             </select>
           </div>
           <div>
-            <label htmlFor="doc-ref" className="block text-[11px] font-medium text-slate-300 mb-1">
+            <label htmlFor="doc-ref" className="block text-[11px] font-medium text-slate-700 mb-1">
               Linked CM181 Refs
             </label>
             <input
@@ -275,12 +275,12 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
               loadDocuments(search);
             }}
           >
-            <label htmlFor="doc-search" className="block text-[11px] font-medium text-slate-300 mb-1">
+            <label htmlFor="doc-search" className="block text-[11px] font-medium text-slate-700 mb-1">
               Search Extracted OCR
             </label>
             <div className="flex gap-1.5">
               <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="doc-search"
                   value={search}
@@ -291,7 +291,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
               </div>
               <button
                 type="submit"
-                className="px-2.5 py-1.5 text-xs bg-slate-800 border border-slate-600 text-slate-100 rounded-lg hover:bg-slate-700"
+                className="px-2.5 py-1.5 text-xs font-medium neu-btn text-slate-800 rounded-lg"
               >
                 Go
               </button>
@@ -301,27 +301,27 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
       </section>
 
       {error && (
-        <div role="alert" className="bg-rose-500/15 border border-rose-400/30 rounded-lg p-3 text-xs text-rose-200">
+        <div role="alert" className="bg-rose-50 border border-rose-300 rounded-xl p-3 text-xs text-rose-800">
           {error}
         </div>
       )}
 
       {notice && (
-        <div role="status" className="bg-emerald-500/15 border border-emerald-400/30 rounded-lg p-3 text-xs text-emerald-100">
+        <div role="status" className="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs text-emerald-900">
           {notice}
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Document List */}
-        <div className="lg:col-span-5 navy-glass rounded-xl divide-y divide-slate-800 overflow-hidden">
+        <div className="lg:col-span-5 navy-glass rounded-2xl divide-y divide-slate-300/60 overflow-hidden">
           <div className="px-4 py-3 navy-table-head text-xs font-semibold">
             Evidence Repository ({documents.length})
           </div>
           {loading ? (
-            <div className="p-6 text-center text-xs text-slate-400">Loading evidence documents...</div>
+            <div className="p-6 text-center text-xs text-slate-600">Loading evidence documents...</div>
           ) : documents.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-400">No documents match your search.</div>
+            <div className="p-6 text-center text-xs text-slate-600">No documents match your search.</div>
           ) : (
             documents.map((doc) => (
               <button
@@ -329,25 +329,25 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                 type="button"
                 onClick={() => setSelectedId(doc.id)}
                 className={`w-full p-4 text-left transition-colors ${
-                  selectedDoc?.id === doc.id ? 'bg-sky-500/15 border-l-2 border-l-sky-400' : 'hover:bg-slate-800/45'
+                  selectedDoc?.id === doc.id ? 'bg-sky-100/75 border-l-4 border-l-sky-600' : 'hover:bg-white/45'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-mono text-sky-300">{doc.id}</span>
+                  <span className="font-mono font-semibold text-sky-700">{doc.id}</span>
                   <span
                     className={`px-2 py-0.5 rounded border font-semibold ${
                       doc.verificationStatus === 'Verified by Officer'
-                        ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35'
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                         : doc.verificationStatus === 'Flagged Discrepancy'
-                          ? 'bg-rose-500/15 text-rose-200 border-rose-400/35'
-                          : 'bg-amber-500/15 text-amber-200 border-amber-400/35'
+                          ? 'bg-rose-100 text-rose-800 border-rose-300'
+                          : 'bg-amber-100 text-amber-800 border-amber-300'
                     }`}
                   >
                     {doc.verificationStatus === 'Verified by Officer' ? 'Verified' : 'Unverified OCR'}
                   </span>
                 </div>
-                <div className="text-sm font-semibold text-slate-100 mt-1 truncate">{doc.fileName}</div>
-                <div className="text-xs text-slate-400 mt-0.5">
+                <div className="text-sm font-semibold text-slate-900 mt-1 truncate">{doc.fileName}</div>
+                <div className="text-xs text-slate-600 mt-0.5">
                   {doc.district} &middot; {doc.department}
                 </div>
               </button>
@@ -356,26 +356,26 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
         </div>
 
         {/* Document Detail & Officer Verification */}
-        <div className="lg:col-span-7 navy-glass rounded-xl p-6 space-y-5">
+        <div className="lg:col-span-7 navy-glass rounded-2xl p-6 space-y-5">
           {!selectedDoc ? (
-            <div className="py-12 text-center text-sm text-slate-400">
+            <div className="py-12 text-center text-sm text-slate-600">
               Select or upload a document to inspect OCR extraction and verification status.
             </div>
           ) : (
             <>
               {selectedDoc.verificationStatus === 'Unverified — Requires Officer Review' ? (
-                <div className="bg-amber-500/15 border border-amber-400/40 rounded-lg p-3.5 text-xs text-amber-100 flex items-center gap-2.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0" />
+                <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-900 flex items-center gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                   <div>
                     <strong className="uppercase tracking-wide">OCR UNVERIFIED — REQUIRES OFFICER REVIEW</strong>
-                    <div className="text-amber-200/90 mt-0.5">
+                    <div className="text-amber-800 mt-0.5">
                       Automated OCR output may contain character errors. Verify against the original field document before official action.
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="bg-emerald-500/15 border border-emerald-400/35 rounded-lg p-3.5 text-xs text-emerald-100 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-3.5 text-xs text-emerald-900 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>
                     <strong>{selectedDoc.verificationStatus}</strong> by {selectedDoc.verifiedBy}
                   </span>
@@ -383,18 +383,18 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
               )}
 
               <div>
-                <div className="text-xs font-mono text-sky-300">
+                <div className="text-xs font-mono font-semibold text-sky-700">
                   {selectedDoc.id} &middot; {selectedDoc.mimeType} &middot; {selectedDoc.ocrMode}
                 </div>
-                <h3 className="text-lg font-semibold text-slate-100 mt-0.5">{selectedDoc.fileName}</h3>
-                <div className="text-xs text-slate-400 mt-0.5">
+                <h3 className="text-lg font-semibold text-slate-900 mt-0.5">{selectedDoc.fileName}</h3>
+                <div className="text-xs text-slate-600 mt-0.5">
                   {selectedDoc.district} &middot; {selectedDoc.department} &middot; Linked:{' '}
                   {selectedDoc.linkedComplaintIds.join(', ') || 'None'}
                 </div>
               </div>
 
               {selectedDoc.previewDataUrl && (
-                <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-3">
+                <div className="neu-well rounded-xl p-3">
                   <img
                     src={selectedDoc.previewDataUrl}
                     alt={`Uploaded preview for ${selectedDoc.fileName}`}
@@ -403,21 +403,21 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                 </div>
               )}
 
-              <div className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-4 space-y-2">
-                <div className="text-xs font-semibold text-sky-300">AI Document Summary</div>
-                <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">{selectedDoc.summary}</p>
+              <div className="neu-well rounded-xl p-4 space-y-2">
+                <div className="text-xs font-semibold text-sky-700">AI Document Summary</div>
+                <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">{selectedDoc.summary}</p>
               </div>
 
-              <div className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-4 space-y-2">
-                <div className="text-xs font-semibold text-slate-300">Extracted Text (PII-Masked)</div>
-                <pre className="text-xs text-slate-200 whitespace-pre-wrap font-mono leading-relaxed">
+              <div className="neu-well rounded-xl p-4 space-y-2">
+                <div className="text-xs font-semibold text-slate-700">Extracted Text (PII-Masked)</div>
+                <pre className="text-xs text-slate-800 whitespace-pre-wrap font-mono leading-relaxed">
                   {selectedDoc.extractedText}
                 </pre>
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-slate-300 mb-1.5">Extracted Evidence Points</div>
-                <ul className="list-disc pl-5 space-y-1 text-xs text-slate-200">
+                <div className="text-xs font-semibold text-slate-700 mb-1.5">Extracted Evidence Points</div>
+                <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700">
                   {selectedDoc.evidencePoints.map((pt, i) => (
                     <li key={i}>{pt}</li>
                   ))}
@@ -427,10 +427,10 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
               {canUpload && (
                 <form
                   onSubmit={handleVerifySubmit}
-                  className="bg-sky-500/10 border border-sky-400/30 rounded-lg p-4 space-y-3"
+                  className="bg-sky-50/80 border border-sky-300 rounded-xl p-4 space-y-3"
                 >
-                  <div className="text-xs font-semibold text-sky-100 flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-sky-400" />
+                  <div className="text-xs font-semibold text-sky-900 flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-sky-600" />
                     Officer OCR Verification Sign-Off
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -461,7 +461,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                     <button
                       type="submit"
                       disabled={verifying}
-                      className="px-3.5 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 disabled:opacity-50"
+                      className="px-3.5 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 disabled:opacity-50 shadow-sm"
                     >
                       {verifying ? 'Saving...' : 'Submit Verification'}
                     </button>

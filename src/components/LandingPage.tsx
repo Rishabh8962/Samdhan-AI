@@ -65,7 +65,7 @@ const KEY_FEATURES = [
       'Explore 12 monitored Madhya Pradesh districts with 2.5D isometric choropleth views, complaint-density heatmaps, historical 21-day playback, and side-by-side district comparison with zero citizen PII.',
     metric: '12 Districts · 4 Service Layers',
     icon: MapPin,
-    iconBg: 'from-sky-500/25 to-blue-500/25 text-sky-300',
+    iconBg: 'from-sky-100 to-blue-100 text-sky-700',
     targetModule: 'digital-twin',
   },
   {
@@ -75,7 +75,7 @@ const KEY_FEATURES = [
       'Query recurring complaints in natural Hindi or English with voice input support. Every response distinguishes Observed Facts, AI Hypotheses, and Officer-Verified Findings with explicit record citations.',
     metric: 'Hindi & English · Grounded Citations',
     icon: MessageSquareText,
-    iconBg: 'from-blue-500/25 to-cyan-500/25 text-cyan-300',
+    iconBg: 'from-blue-100 to-cyan-100 text-cyan-700',
     targetModule: 'copilot',
   },
   {
@@ -85,7 +85,7 @@ const KEY_FEATURES = [
       'Traverse causal paths connecting citizen filings, semantic clusters, departments, districts, and preventive actions using interactive Cytoscape layouts and PNG/JSON export.',
     metric: '7 Entity Types · Causal Paths',
     icon: GitBranch,
-    iconBg: 'from-indigo-500/25 to-sky-500/25 text-indigo-300',
+    iconBg: 'from-indigo-100 to-sky-100 text-indigo-700',
     targetModule: 'knowledge-graph',
   },
   {
@@ -95,7 +95,7 @@ const KEY_FEATURES = [
       'Anticipate 7, 14, and 30-day grievance surges with 80%/95% confidence bands, emerging Z-score anomaly alerts, and counterfactual policy simulations clearly marked as statistical projections.',
     metric: '7–30 Day Horizon · 95% CI',
     icon: TrendingUp,
-    iconBg: 'from-emerald-500/25 to-teal-500/25 text-emerald-300',
+    iconBg: 'from-emerald-100 to-teal-100 text-emerald-700',
     targetModule: 'predictive',
   },
   {
@@ -105,7 +105,7 @@ const KEY_FEATURES = [
       'Upload PDF or scan evidence with magic-byte verification, automated Aadhaar/phone masking, and mandatory officer sign-off gates before extracted findings inform case records.',
     metric: 'Auto PII Mask · Officer Sign-Off',
     icon: FileText,
-    iconBg: 'from-amber-500/25 to-orange-500/25 text-amber-300',
+    iconBg: 'from-amber-100 to-orange-100 text-amber-700',
     targetModule: 'documents',
   },
   {
@@ -115,7 +115,7 @@ const KEY_FEATURES = [
       'Configure threshold-based routing rules across departments with SLA hours, dry-run Test Run simulation, approval gates, and immutable execution history logs.',
     metric: 'SLA Routing · Dry-Run Tested',
     icon: Bell,
-    iconBg: 'from-rose-500/25 to-pink-500/25 text-rose-300',
+    iconBg: 'from-rose-100 to-pink-100 text-rose-700',
     targetModule: 'workflows',
   },
 ];
@@ -127,7 +127,7 @@ const HOW_IT_WORKS = [
     summary:
       'Ingest CM Helpline 181 CSV/JSON batches, multilingual text, voice transcripts, or field PDFs while automatically redacting citizen Aadhaar, phone, and email PII.',
     icon: CloudUpload,
-    color: 'text-sky-300',
+    color: 'text-sky-600',
   },
   {
     step: '02',
@@ -135,7 +135,7 @@ const HOW_IT_WORKS = [
     summary:
       'Cross-lingual embeddings group repeat complaints across Hindi, Hinglish, and English into semantic problem clusters and flag premature or low-quality closures.',
     icon: Brain,
-    color: 'text-blue-300',
+    color: 'text-blue-600',
   },
   {
     step: '03',
@@ -143,7 +143,7 @@ const HOW_IT_WORKS = [
     summary:
       'Connects recurring ward filings to shared infrastructure assets, seasonal cycles, and department bottlenecks inside the interactive Root-Cause Knowledge Graph.',
     icon: GitBranch,
-    color: 'text-cyan-300',
+    color: 'text-cyan-600',
   },
   {
     step: '04',
@@ -151,7 +151,7 @@ const HOW_IT_WORKS = [
     summary:
       'Test counterfactual interventions in the What-If Simulator and route SLA-backed escalation rules with explicit human approval gates.',
     icon: Settings,
-    color: 'text-amber-300',
+    color: 'text-amber-600',
   },
   {
     step: '05',
@@ -159,7 +159,7 @@ const HOW_IT_WORKS = [
     summary:
       'District nodal officers verify field root causes, log corrective engineering works, and track post-intervention repeat-complaint reduction on transparent scorecards.',
     icon: CheckCircle2,
-    color: 'text-emerald-300',
+    color: 'text-emerald-600',
   },
 ];
 
@@ -168,25 +168,25 @@ const EXPECTED_IMPACT = [
     title: 'Fewer',
     subtitle: 'Repeat Complaints',
     icon: ArrowDown,
-    color: 'text-sky-300',
+    color: 'text-sky-600',
   },
   {
     title: 'Faster',
     subtitle: 'Issue Identification',
     icon: Zap,
-    color: 'text-blue-300',
+    color: 'text-blue-600',
   },
   {
     title: 'Higher',
     subtitle: 'Action Closure Quality',
     icon: Target,
-    color: 'text-emerald-300',
+    color: 'text-emerald-600',
   },
   {
     title: 'Clearer',
     subtitle: 'Public Accountability',
     icon: Users,
-    color: 'text-amber-300',
+    color: 'text-amber-600',
   },
 ];
 
@@ -394,10 +394,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   return (
     <div
       id="home"
-      className="min-h-screen relative overflow-x-hidden text-slate-100 flex flex-col bg-[#060D1A]"
+      className="min-h-screen relative overflow-x-hidden text-slate-900 flex flex-col bg-[#E6ECF4]"
       style={{
         background:
-          'linear-gradient(165deg, #060D1A 0%, #0B1528 36%, #0F203D 70%, #071022 100%)',
+          'linear-gradient(165deg, #EFF4FA 0%, #E6ECF4 42%, #DFEAFA 74%, #E6ECF4 100%)',
       }}
     >
       <ScrollProgressBeam />
@@ -415,31 +415,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             src="/assets/aistudio/Sanchi_Stupa_at_Golden_Sunset_69465d3c.png"
             alt=""
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-[70%_25%] opacity-55"
+            className="w-full h-full object-cover object-[70%_25%] opacity-35"
           />
         </motion.div>
 
         {/* Ambient Parallax Depth Orbs */}
         <motion.div
           style={{ x: orbParallaxX, y: orbParallaxY }}
-          className="absolute -top-24 -left-24 w-[520px] h-[520px] rounded-full bg-sky-500/20 blur-[110px] animate-hero-aurora will-change-transform"
+          className="absolute -top-24 -left-24 w-[520px] h-[520px] rounded-full bg-sky-300/35 blur-[110px] animate-hero-aurora will-change-transform"
         />
         <motion.div
           style={{ x: inverseOrbX, y: inverseOrbY }}
-          className="absolute top-20 right-[-8%] w-[560px] h-[560px] rounded-full bg-blue-600/25 blur-[120px] animate-hero-aurora-alt will-change-transform"
+          className="absolute top-20 right-[-8%] w-[560px] h-[560px] rounded-full bg-blue-300/30 blur-[120px] animate-hero-aurora-alt will-change-transform"
         />
 
         {/* 3D Perspective Civic Coordinate Floor Grid */}
         <motion.div
           style={{ y: gridParallaxY, perspective: '900px' }}
-          className="absolute inset-x-0 top-[300px] h-[520px] flex items-center justify-center opacity-35 will-change-transform"
+          className="absolute inset-x-0 top-[300px] h-[520px] flex items-center justify-center opacity-45 will-change-transform"
         >
           <div
             className="w-[160%] h-full"
             style={{
               transform: 'rotateX(68deg) translateZ(-40px)',
               backgroundImage:
-                'linear-gradient(to right, rgba(56, 189, 248, 0.20) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.16) 1px, transparent 1px)',
+                'linear-gradient(to right, rgba(2, 132, 199, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(2, 132, 199, 0.12) 1px, transparent 1px)',
               backgroundSize: '64px 64px',
               maskImage:
                 'radial-gradient(ellipse 68% 60% at 50% 45%, black 20%, transparent 80%)',
@@ -453,19 +453,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(95deg, rgba(6, 13, 26, 0.92) 0%, rgba(11, 21, 40, 0.78) 48%, rgba(15, 32, 61, 0.42) 80%, rgba(6, 13, 26, 0.62) 100%)',
+              'linear-gradient(95deg, rgba(230, 236, 244, 0.94) 0%, rgba(235, 240, 248, 0.82) 48%, rgba(230, 236, 244, 0.45) 80%, rgba(230, 236, 244, 0.72) 100%)',
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(6, 13, 26, 0.45) 0%, rgba(11, 21, 40, 0.18) 48%, rgba(6, 13, 26, 0.90) 86%, #060D1A 100%)',
+              'linear-gradient(180deg, rgba(230, 236, 244, 0.55) 0%, rgba(235, 240, 248, 0.22) 48%, rgba(230, 236, 244, 0.92) 86%, #E6ECF4 100%)',
           }}
         />
       </div>
 
-      {/* Dark Navy Frosted Header */}
+      {/* Light Neumorphic Floating Header */}
       <motion.header
         initial={{ opacity: 0, y: -18 }}
         animate={{ opacity: 1, y: 0 }}
@@ -475,22 +475,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="navy-sidebar rounded-2xl px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
           <a
             href="#home"
-            className="flex items-center gap-2.5 text-white whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 text-slate-900 whitespace-nowrap shrink-0"
           >
-            <span className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/35 flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-sky-600 text-white shadow-sm flex items-center justify-center shrink-0">
               <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
                 <path
                   d="M12 3L14.5 9.5L21 11L15.5 15.5L17 21L12 17.5L7 21L8.5 15.5L3 11L9.5 9.5L12 3Z"
-                  fill="#38bdf8"
+                  fill="#ffffff"
                 />
-                <circle cx="12" cy="12" r="2.5" fill="#ffffff" />
+                <circle cx="12" cy="12" r="2.5" fill="#0284c7" />
               </svg>
             </span>
             <span className="font-bold text-base sm:text-lg tracking-tight">Samadhan AI</span>
-            <span className="hidden xl:inline text-slate-600 font-light" aria-hidden="true">
+            <span className="hidden xl:inline text-slate-300 font-light" aria-hidden="true">
               |
             </span>
-            <span className="hidden xl:inline text-xs font-medium text-slate-300">
+            <span className="hidden xl:inline text-xs font-medium text-slate-600">
               MP Governance Intelligence 2.0
             </span>
           </a>
@@ -501,19 +501,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           >
             <a
               href="#home"
-              className="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/30 font-semibold whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-xl bg-sky-600 text-white shadow-xs font-semibold whitespace-nowrap shrink-0"
             >
               Home
             </a>
             <a
               href="#features"
-              className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-white/60 transition-colors whitespace-nowrap shrink-0"
             >
               Capabilities
             </a>
             <a
               href="#how-it-works"
-              className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-white/60 transition-colors whitespace-nowrap shrink-0"
             >
               Workflow
             </a>
@@ -521,7 +521,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 type="button"
                 onClick={onOpenPublicPortal}
-                className="px-3 py-1.5 rounded-lg text-emerald-300 hover:text-emerald-200 hover:bg-emerald-500/15 transition-colors whitespace-nowrap shrink-0"
+                className="px-3 py-1.5 rounded-xl text-emerald-700 hover:text-emerald-900 hover:bg-emerald-100/70 transition-colors whitespace-nowrap shrink-0"
               >
                 Public Portal
               </button>
@@ -532,9 +532,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={onGoToLogin}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-100 bg-[#111E35] hover:bg-slate-800 border border-slate-600 rounded-xl transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold neu-btn rounded-xl transition-colors whitespace-nowrap shrink-0"
             >
-              <LogIn className="w-3.5 h-3.5 text-sky-400" />
+              <LogIn className="w-3.5 h-3.5 text-sky-600" />
               <span>Officer Login</span>
             </button>
             <motion.button
@@ -542,7 +542,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               whileHover={{ scale: 1.03, y: -1 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => onEnterWorkspace('command-center')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-500 border border-sky-400/40 rounded-xl shadow-md transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-[5px_5px_14px_rgba(2,132,199,0.34)] transition-colors whitespace-nowrap shrink-0"
             >
               Get a Demo
               <ArrowRight className="w-3.5 h-3.5" />
@@ -552,7 +552,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-xl text-white bg-[#111E35] hover:bg-slate-800 border border-slate-700"
+              className="md:hidden p-2 rounded-xl neu-btn"
             >
               {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -566,7 +566,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden mt-2 navy-sidebar rounded-2xl p-3 space-y-1.5 text-sm text-white"
+              className="md:hidden mt-2 navy-sidebar rounded-2xl p-3 space-y-1.5 text-sm text-slate-900"
             >
               {[
                 { label: 'Home', href: '#home' },
@@ -578,7 +578,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileNavOpen(false)}
-                  className="block px-3 py-2 rounded-lg hover:bg-slate-800 font-medium"
+                  className="block px-3 py-2 rounded-lg hover:bg-white/60 font-medium"
                 >
                   {item.label}
                 </a>
@@ -590,12 +590,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     setMobileNavOpen(false);
                     onOpenPublicPortal();
                   }}
-                  className="w-full text-left px-3 py-2 rounded-lg text-emerald-300 hover:bg-emerald-500/15 font-medium"
+                  className="w-full text-left px-3 py-2 rounded-lg text-emerald-700 hover:bg-emerald-100/70 font-medium"
                 >
                   Public Transparency Portal
                 </button>
               )}
-              <div className="pt-2 border-t border-slate-700/80 flex flex-col gap-2">
+              <div className="pt-2 border-t border-slate-300/70 flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -624,15 +624,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Left Hero Column with Differential Scroll Parallax */}
           <motion.div
             style={{ y: heroTextY }}
-            className="lg:col-span-5 space-y-5 text-white will-change-transform"
+            className="lg:col-span-5 space-y-5 text-slate-900 will-change-transform"
           >
             <motion.div
               initial={{ opacity: 0, x: -34 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full navy-glass text-xs font-medium text-sky-200"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full navy-glass text-xs font-semibold text-sky-800"
             >
-              <Landmark className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <Landmark className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span>Madhya Pradesh Governance Intelligence 2.0</span>
             </motion.div>
 
@@ -640,10 +640,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               initial={{ opacity: 0, y: 28, rotateX: 22 }}
               animate={{ opacity: 1, y: 0, rotateX: 0 }}
               transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight leading-[1.10] [text-wrap:balance]"
+              className="text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight leading-[1.10] text-slate-900 [text-wrap:balance]"
             >
               Turn Public Complaints into Lasting{' '}
-              <span className="bg-gradient-to-r from-sky-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-sky-700 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
                 Solutions
               </span>
             </motion.h1>
@@ -652,7 +652,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-lg"
+              className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-lg"
             >
               An AI-powered governance platform combining an interactive MP Digital Twin, bilingual
               Copilot, root-cause knowledge graph, predictive forecasting, and automated escalations.
@@ -669,7 +669,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 whileHover={{ scale: 1.04, y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onEnterWorkspace('command-center')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-sky-600 text-white rounded-xl shadow-[0_12px_30px_-8px_rgba(2,132,199,0.75)] hover:bg-sky-500 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-sky-600 text-white rounded-xl shadow-[6px_6px_16px_rgba(2,132,199,0.35),-3px_-3px_10px_rgba(255,255,255,0.8)] hover:bg-sky-700 transition-colors whitespace-nowrap"
               >
                 Get a Demo
                 <ArrowRight className="w-4 h-4" />
@@ -679,9 +679,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 whileHover={{ scale: 1.03, y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => setOverviewOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium navy-glass text-slate-100 rounded-xl hover:bg-slate-800/80 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold neu-btn rounded-xl transition-colors whitespace-nowrap"
               >
-                <Play className="w-4 h-4 fill-sky-400 text-sky-400" />
+                <Play className="w-4 h-4 fill-sky-600 text-sky-600" />
                 Watch Overview
               </motion.button>
               {onOpenPublicPortal && (
@@ -690,7 +690,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   whileHover={{ scale: 1.03, y: -2 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={onOpenPublicPortal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-200 border border-emerald-400/35 rounded-xl hover:bg-emerald-500/25 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl hover:bg-emerald-200/80 transition-colors whitespace-nowrap"
                 >
                   Citizen Transparency Portal
                 </motion.button>
@@ -701,14 +701,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.34 }}
-              className="pt-1 flex items-center gap-3 text-xs text-slate-300"
+              className="pt-1 flex items-center gap-3 text-xs text-slate-600"
             >
-              <Lock className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+              <Lock className="w-3.5 h-3.5 text-sky-600 shrink-0" />
               <span>Department or District Nodal Officer?</span>
               <button
                 type="button"
                 onClick={onGoToLogin}
-                className="font-semibold text-sky-300 underline underline-offset-4 hover:text-sky-200 transition-colors whitespace-nowrap"
+                className="font-semibold text-sky-700 underline underline-offset-4 hover:text-sky-900 transition-colors whitespace-nowrap"
               >
                 Sign in with RBAC Role &rarr;
               </button>
@@ -728,18 +728,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {/* Specular Sweep Across 3D Frame */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-sky-300/10 to-transparent skew-x-[-20deg] animate-hero-sweep"
+                  className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent skew-x-[-20deg] animate-hero-sweep"
                 />
 
-                <div className="rounded-xl overflow-hidden border border-slate-700/80 bg-[#081224]/95 flex flex-col sm:flex-row min-h-[410px] preserve-3d">
+                <div className="rounded-xl overflow-hidden border border-white/80 bg-[#ECF1F8] flex flex-col sm:flex-row min-h-[410px] preserve-3d">
                   {/* Mini Left Sidebar */}
-                  <div className="hidden sm:flex sm:w-[148px] shrink-0 bg-[#060D1A] border-r border-slate-800 text-white p-3 flex-col justify-between">
+                  <div className="hidden sm:flex sm:w-[148px] shrink-0 bg-[#E2E9F3] border-r border-white/75 text-slate-900 p-3 flex-col justify-between">
                     <div>
-                      <div className="flex items-center gap-2 pb-3 mb-3 border-b border-slate-800">
-                        <span className="w-6 h-6 rounded-md bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-bold text-xs">
+                      <div className="flex items-center gap-2 pb-3 mb-3 border-b border-slate-300/70">
+                        <span className="w-6 h-6 rounded-md bg-sky-600 text-white flex items-center justify-center font-bold text-xs">
                           S
                         </span>
-                        <span className="text-xs font-semibold truncate">Samadhan 2.0</span>
+                        <span className="text-xs font-bold truncate">Samadhan 2.0</span>
                       </div>
                       <div className="space-y-1">
                         {PREVIEW_NAV.map((item) => {
@@ -752,15 +752,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                               onClick={() => handleSelectPreviewTab(item.id)}
                               className={`relative w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors text-left whitespace-nowrap ${
                                 active
-                                  ? 'text-sky-100 font-semibold'
-                                  : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+                                  ? 'text-white font-semibold'
+                                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                               }`}
                             >
                               {active && (
                                 <motion.span
                                   layoutId="hero-preview-tab-bg"
                                   transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                                  className="absolute inset-0 rounded-lg bg-sky-500/25 border border-sky-400/40"
+                                  className="absolute inset-0 rounded-lg bg-sky-600 shadow-xs"
                                 />
                               )}
                               <Icon className="w-3.5 h-3.5 shrink-0 relative z-10" />
@@ -776,17 +776,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.97 }}
                       onClick={() => onEnterWorkspace(activePreviewTab)}
-                      className="mt-3 w-full py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-[10px] font-semibold text-white text-center transition-colors whitespace-nowrap"
+                      className="mt-3 w-full py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-[10px] font-semibold text-white text-center transition-colors whitespace-nowrap"
                     >
                       Open {activeNavMeta.label} &rarr;
                     </motion.button>
                   </div>
 
                   {/* Main Live Preview Canvas with Layered 3D Z-Planes */}
-                  <div className="flex-1 min-w-0 p-3.5 space-y-3 bg-[#0B1528]/90 preserve-3d">
+                  <div className="flex-1 min-w-0 p-3.5 space-y-3 bg-[#EDF2F8] preserve-3d">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1 overflow-hidden">
-                        <div className="text-xs sm:text-sm font-bold text-white truncate">
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
                           Samadhan AI Command Preview
                         </div>
                         <AnimatePresence mode="wait" initial={false}>
@@ -796,7 +796,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: previewDirection * -28 }}
                             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                            className="text-[10px] font-medium text-sky-300 truncate"
+                            className="text-[10px] font-semibold text-sky-700 truncate"
                           >
                             {activeNavMeta.hint} &middot; {activeNavMeta.spotlight}
                           </motion.div>
@@ -806,23 +806,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         type="button"
                         aria-label="Expand full Samadhan AI Workspace"
                         onClick={() => onEnterWorkspace(activePreviewTab)}
-                        className="p-1.5 rounded-lg bg-[#111E35] hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors shrink-0"
+                        className="p-1.5 rounded-lg neu-btn transition-colors shrink-0"
                       >
-                        <Maximize2 className="w-3.5 h-3.5" />
+                        <Maximize2 className="w-3.5 h-3.5 text-slate-700" />
                       </button>
                     </div>
 
-                    {/* 4 Live Animated KPI Glass Cards */}
+                    {/* 4 Live Animated KPI Neumorphic Cards */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 depth-layer-1">
                       <motion.div
                         whileHover={{ y: -2, scale: 1.03 }}
                         transition={{ duration: 0.16 }}
                         className="navy-glass rounded-xl p-2.5"
                       >
-                        <div className="text-[10px] font-medium text-slate-400 leading-tight">
+                        <div className="text-[10px] font-medium text-slate-500 leading-tight">
                           Total Complaints
                         </div>
-                        <div className="text-base font-bold font-mono text-white tabular-nums mt-1">
+                        <div className="text-base font-bold font-mono text-slate-900 tabular-nums mt-1">
                           <AnimatedCounter value={dashboardKpis.totalComplaints} />
                         </div>
                       </motion.div>
@@ -831,12 +831,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         transition={{ duration: 0.16 }}
                         className="navy-glass rounded-xl p-2.5"
                       >
-                        <div className="text-[10px] font-medium text-slate-400 leading-tight">
+                        <div className="text-[10px] font-medium text-slate-500 leading-tight">
                           Repeat Cases
                         </div>
-                        <div className="text-base font-bold font-mono text-white tabular-nums mt-1">
+                        <div className="text-base font-bold font-mono text-slate-900 tabular-nums mt-1">
                           <AnimatedCounter value={dashboardKpis.repeatComplaints} />
-                          <span className="text-[10px] font-semibold text-rose-400 ml-1">
+                          <span className="text-[10px] font-semibold text-rose-600 ml-1">
                             {dashboardKpis.repeatPct}%
                           </span>
                         </div>
@@ -846,10 +846,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         transition={{ duration: 0.16 }}
                         className="navy-glass rounded-xl p-2.5"
                       >
-                        <div className="text-[10px] font-medium text-slate-400 leading-tight">
+                        <div className="text-[10px] font-medium text-slate-500 leading-tight">
                           Root Clusters
                         </div>
-                        <div className="text-base font-bold font-mono text-sky-300 tabular-nums mt-1">
+                        <div className="text-base font-bold font-mono text-sky-700 tabular-nums mt-1">
                           <AnimatedCounter value={dashboardKpis.clusters} />
                         </div>
                       </motion.div>
@@ -858,10 +858,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         transition={{ duration: 0.16 }}
                         className="navy-glass rounded-xl p-2.5"
                       >
-                        <div className="text-[10px] font-medium text-slate-400 leading-tight">
+                        <div className="text-[10px] font-medium text-slate-500 leading-tight">
                           Active Actions
                         </div>
-                        <div className="text-base font-bold font-mono text-emerald-300 tabular-nums mt-1">
+                        <div className="text-base font-bold font-mono text-emerald-700 tabular-nums mt-1">
                           <AnimatedCounter value={dashboardKpis.actionsInProgress} />
                         </div>
                       </motion.div>
@@ -879,19 +879,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                       <div className="md:col-span-5 navy-glass rounded-xl p-3 flex flex-col justify-between">
                         <div>
-                          <div className="text-[11px] font-semibold text-slate-100 mb-2.5">
+                          <div className="text-[11px] font-semibold text-slate-900 mb-2.5">
                             Top Issue Categories
                           </div>
                           <div className="space-y-2.5">
                             {categoryBars.map((cat, idx) => (
                               <div key={cat.label} className="space-y-1">
-                                <div className="flex items-center justify-between text-[10px] text-slate-300">
+                                <div className="flex items-center justify-between text-[10px] text-slate-600">
                                   <span className="truncate pr-1.5 font-medium">{cat.label}</span>
-                                  <span className="font-mono font-semibold tabular-nums text-white shrink-0">
+                                  <span className="font-mono font-semibold tabular-nums text-slate-900 shrink-0">
                                     {cat.pct}%
                                   </span>
                                 </div>
-                                <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                                <div className="h-1.5 w-full rounded-full neu-well overflow-hidden">
                                   <motion.div
                                     initial={{ scaleX: 0 }}
                                     animate={{ scaleX: 1 }}
@@ -900,7 +900,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                                       delay: 0.35 + idx * 0.08,
                                       ease: [0.16, 1, 0.3, 1],
                                     }}
-                                    className="h-full origin-left rounded-full bg-gradient-to-r from-sky-500 to-cyan-300"
+                                    className="h-full origin-left rounded-full bg-gradient-to-r from-sky-600 to-cyan-500"
                                     style={{ width: `${Math.min(100, Math.max(8, cat.pct * 2.4))}%` }}
                                   />
                                 </div>
@@ -912,7 +912,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <button
                           type="button"
                           onClick={() => onEnterWorkspace('complaints')}
-                          className="mt-3 pt-2 border-t border-slate-700/80 w-full flex items-center justify-between text-[10px] font-semibold text-sky-300 hover:text-sky-200 transition-colors"
+                          className="mt-3 pt-2 border-t border-slate-300/70 w-full flex items-center justify-between text-[10px] font-semibold text-sky-700 hover:text-sky-900 transition-colors"
                         >
                           <span>Explore All Grievances</span>
                           <ArrowRight className="w-3 h-3" />
@@ -931,11 +931,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <section id="features" className="navy-glass-elevated rounded-3xl p-6 sm:p-8 space-y-6">
             <ScrollSlideReveal direction="up" distance={34}>
               <div className="flex items-center gap-4">
-                <div className="h-px flex-1 bg-slate-700/70" />
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight whitespace-nowrap">
+                <div className="h-px flex-1 bg-slate-300/80" />
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight whitespace-nowrap">
                   Samadhan 2.0 Capabilities
                 </h2>
-                <div className="h-px flex-1 bg-slate-700/70" />
+                <div className="h-px flex-1 bg-slate-300/80" />
               </div>
             </ScrollSlideReveal>
 
@@ -965,23 +965,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           }
                         }}
                         className={`w-full h-full navy-glass rounded-2xl p-4 text-center flex flex-col items-center justify-between gap-3 transition-colors ${
-                          isSpotlight ? 'border-sky-400/60' : 'hover:border-sky-400/45'
+                          isSpotlight ? 'border-sky-500/60' : 'hover:border-sky-400/60'
                         }`}
                       >
                         <div
-                          className={`w-11 h-11 rounded-xl bg-gradient-to-br ${feat.iconBg} border border-slate-700/80 flex items-center justify-center shadow-sm`}
+                          className={`w-11 h-11 rounded-xl bg-gradient-to-br ${feat.iconBg} border border-white/80 flex items-center justify-center shadow-sm`}
                         >
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="space-y-1.5">
-                          <h3 className="text-sm font-bold text-white leading-snug">
+                          <h3 className="text-sm font-bold text-slate-900 leading-snug">
                             {feat.title}
                           </h3>
-                          <p className="text-xs text-slate-300 leading-relaxed">{feat.desc}</p>
+                          <p className="text-xs text-slate-600 leading-relaxed">{feat.desc}</p>
                         </div>
                         <div
                           className={`h-0.5 rounded-full transition-all duration-300 ${
-                            isSpotlight ? 'w-14 bg-sky-400' : 'w-8 bg-sky-400/50'
+                            isSpotlight ? 'w-14 bg-sky-600' : 'w-8 bg-sky-500/45'
                           }`}
                         />
                       </button>
@@ -992,9 +992,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Interactive Module Spotlight Slider */}
-            <div className="bg-[#081224]/90 border border-slate-700/80 rounded-2xl p-4 sm:p-5 overflow-hidden">
+            <div className="neu-well rounded-2xl p-4 sm:p-5 overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <div className="text-xs font-medium text-sky-300">
+                <div className="text-xs font-semibold text-sky-700">
                   Interactive Module Spotlight &middot; {activeSpotlightIndex + 1} of{' '}
                   {KEY_FEATURES.length}
                 </div>
@@ -1003,17 +1003,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     type="button"
                     aria-label="Previous capability slide"
                     onClick={() => handleSlideSpotlight(-1)}
-                    className="p-1.5 rounded-lg bg-[#111E35] border border-slate-700 text-slate-200 hover:bg-slate-800 hover:border-sky-400/50 transition-colors"
+                    className="p-1.5 rounded-lg neu-btn transition-colors"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4 text-slate-700" />
                   </button>
                   <button
                     type="button"
                     aria-label="Next capability slide"
                     onClick={() => handleSlideSpotlight(1)}
-                    className="p-1.5 rounded-lg bg-[#111E35] border border-slate-700 text-slate-200 hover:bg-slate-800 hover:border-sky-400/50 transition-colors"
+                    className="p-1.5 rounded-lg neu-btn transition-colors"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 text-slate-700" />
                   </button>
                 </div>
               </div>
@@ -1028,12 +1028,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5 max-w-2xl">
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-400">
-                      <span className="text-base font-bold text-white">{activeFeature.title}</span>
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
+                      <span className="text-base font-bold text-slate-900">{activeFeature.title}</span>
                       <span aria-hidden="true">&middot;</span>
-                      <span className="text-sky-300 font-medium">{activeFeature.metric}</span>
+                      <span className="text-sky-700 font-semibold">{activeFeature.metric}</span>
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                       {activeFeature.detail}
                     </p>
                   </div>
@@ -1042,7 +1042,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     whileHover={{ scale: 1.03, x: 2 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => onEnterWorkspace(activeFeature.targetModule)}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white rounded-xl transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-sm transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
                   >
                     Open {activeFeature.title}
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1057,11 +1057,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <section id="how-it-works" className="space-y-5">
           <ScrollSlideReveal direction="up" distance={34}>
             <div className="flex items-center gap-4">
-              <div className="h-px flex-1 bg-slate-700/70" />
-              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight whitespace-nowrap">
+              <div className="h-px flex-1 bg-slate-300/80" />
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight whitespace-nowrap">
                 How It Works
               </h2>
-              <div className="h-px flex-1 bg-slate-700/70" />
+              <div className="h-px flex-1 bg-slate-300/80" />
             </div>
           </ScrollSlideReveal>
 
@@ -1083,23 +1083,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         type="button"
                         onClick={() => handleSelectWorkflowStep(idx)}
                         className={`w-full h-full navy-glass rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2.5 transition-colors ${
-                          isSelected ? 'border-sky-400/60 bg-sky-500/10' : 'hover:border-sky-400/40'
+                          isSelected ? 'border-sky-500/70' : 'hover:border-sky-400/60'
                         }`}
                       >
-                        <div className="text-[11px] font-mono text-sky-300 tabular-nums">
+                        <div className="text-[11px] font-mono font-semibold text-sky-700 tabular-nums">
                           Stage {step.step}
                         </div>
-                        <div className="w-10 h-10 rounded-full bg-[#0B1528] border border-slate-700 shadow-sm flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-full neu-well flex items-center justify-center">
                           <Icon className={`w-5 h-5 ${step.color}`} />
                         </div>
-                        <div className="text-xs font-bold text-slate-100 leading-snug">
+                        <div className="text-xs font-bold text-slate-900 leading-snug">
                           {step.title}
                         </div>
                       </button>
                     </Tilt3DCard>
                     {idx < HOW_IT_WORKS.length - 1 && (
                       <ArrowRight
-                        className="hidden lg:block w-4 h-4 text-sky-400/70 shrink-0"
+                        className="hidden lg:block w-4 h-4 text-sky-600/70 shrink-0"
                         aria-hidden="true"
                       />
                     )}
@@ -1121,10 +1121,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-sky-300">
+                  <div className="text-xs font-semibold text-sky-700">
                     Stage {activeStep.step} &middot; {activeStep.title}
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
                     {activeStep.summary}
                   </p>
                 </div>
@@ -1137,8 +1137,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       onClick={() => handleSelectWorkflowStep(idx)}
                       className={`h-2 rounded-full transition-all ${
                         idx === activeWorkflowStep
-                          ? 'w-7 bg-sky-400'
-                          : 'w-2.5 bg-slate-600 hover:bg-slate-500'
+                          ? 'w-7 bg-sky-600'
+                          : 'w-2.5 bg-slate-300 hover:bg-slate-400'
                       }`}
                     />
                   ))}
@@ -1158,13 +1158,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <Tilt3DCard maxTilt={6} liftZ={12} glare className="h-full rounded-2xl">
               <div className="h-full navy-glass rounded-2xl p-6 flex flex-col justify-between space-y-5">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center">
                     <TrendingUp className="w-4 h-4" />
                   </div>
-                  <h2 className="text-lg font-bold text-white">Expected Impact</h2>
+                  <h2 className="text-lg font-bold text-slate-900">Expected Impact</h2>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-700/80">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-300/70">
                   {EXPECTED_IMPACT.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -1175,8 +1175,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         className="pt-3 sm:pt-0 sm:px-3 first:pt-0 first:pl-0 flex flex-col items-center text-center gap-1.5"
                       >
                         <Icon className={`w-5 h-5 ${item.color}`} />
-                        <div className="text-sm font-bold text-white">{item.title}</div>
-                        <div className="text-xs text-slate-300 leading-snug">{item.subtitle}</div>
+                        <div className="text-sm font-bold text-slate-900">{item.title}</div>
+                        <div className="text-xs text-slate-600 leading-snug">{item.subtitle}</div>
                       </motion.div>
                     );
                   })}
@@ -1194,16 +1194,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <Tilt3DCard maxTilt={6} liftZ={12} glare className="h-full rounded-2xl">
               <div className="h-full navy-glass rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center">
                     <Target className="w-4 h-4" />
                   </div>
-                  <h2 className="text-lg font-bold text-white">Target Users</h2>
+                  <h2 className="text-lg font-bold text-slate-900">Target Users</h2>
                 </div>
 
                 <ul className="space-y-2.5">
                   {TARGET_USERS.map((user) => (
-                    <li key={user} className="flex items-center gap-2.5 text-sm text-slate-200">
-                      <Check className="w-4 h-4 text-sky-400 shrink-0" />
+                    <li key={user} className="flex items-center gap-2.5 text-sm text-slate-700">
+                      <Check className="w-4 h-4 text-sky-600 shrink-0" />
                       <span>{user}</span>
                     </li>
                   ))}
@@ -1216,24 +1216,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* PRE-FOOTER CALL TO ACTION BANNER — 3D Zoom Reveal + Tilt */}
         <ScrollSlideReveal direction="zoom-3d" distance={48}>
           <Tilt3DCard maxTilt={4.5} liftZ={10} glare className="rounded-2xl">
-            <section className="navy-sidebar rounded-2xl p-5 sm:px-8 sm:py-6 flex flex-wrap items-center justify-between gap-4 text-white">
+            <section className="navy-sidebar rounded-2xl p-5 sm:px-8 sm:py-6 flex flex-wrap items-center justify-between gap-4 text-slate-900">
               <div className="flex flex-wrap items-center gap-4">
                 <svg
                   viewBox="0 0 90 54"
-                  className="w-12 h-8 text-sky-300/90 shrink-0 animate-hero-float"
+                  className="w-12 h-8 text-sky-600 shrink-0 animate-hero-float"
                   aria-hidden="true"
                 >
                   <path
                     d="M12,30 L26,20 L38,6 L50,8 L55,18 L78,16 L84,26 L70,36 L54,46 L38,40 L20,42 Z"
                     fill="currentColor"
-                    fillOpacity="0.9"
+                    fillOpacity="0.88"
                   />
                 </svg>
                 <div className="text-lg sm:text-xl font-bold tracking-tight">Samadhan AI 2.0</div>
-                <span className="hidden sm:inline text-slate-600" aria-hidden="true">
+                <span className="hidden sm:inline text-slate-400" aria-hidden="true">
                   |
                 </span>
-                <p className="text-xs sm:text-sm text-slate-300">
+                <p className="text-xs sm:text-sm text-slate-600">
                   Identify the Problem. Fix the Root Cause. Prevent Repetition.
                 </p>
               </div>
@@ -1243,7 +1243,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenPublicPortal}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 rounded-xl transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200/80 border border-emerald-300 rounded-xl transition-colors whitespace-nowrap"
                   >
                     Public Portal
                   </button>
@@ -1251,9 +1251,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onGoToLogin}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-100 bg-[#111E35] hover:bg-slate-800 border border-slate-600 rounded-xl transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold neu-btn rounded-xl transition-colors whitespace-nowrap"
                 >
-                  <LogIn className="w-4 h-4 text-sky-400" />
+                  <LogIn className="w-4 h-4 text-sky-600" />
                   Officer Login
                 </button>
                 <motion.button
@@ -1261,7 +1261,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   whileHover={{ scale: 1.04, y: -1 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => onEnterWorkspace('command-center')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold bg-sky-600 text-white rounded-xl hover:bg-sky-500 shadow-md transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold bg-sky-600 text-white rounded-xl hover:bg-sky-700 shadow-[5px_5px_14px_rgba(2,132,199,0.34)] transition-colors whitespace-nowrap"
                 >
                   Get a Demo
                   <ArrowRight className="w-4 h-4" />
@@ -1272,48 +1272,48 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </ScrollSlideReveal>
       </main>
 
-      {/* OFFICIAL-STYLE STRUCTURED DARK NAVY FOOTER */}
-      <footer className="relative z-10 crystal-glass-footer text-slate-300 mt-auto">
+      {/* LIGHT NEUMORPHIC STRUCTURED FOOTER */}
+      <footer className="relative z-10 crystal-glass-footer text-slate-600 mt-auto">
         <div className="max-w-[1260px] mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4 space-y-3">
-            <div className="flex items-center gap-2.5 text-white">
-              <span className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/35 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2.5 text-slate-900">
+              <span className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
                 <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
                   <path
                     d="M12 3L14.5 9.5L21 11L15.5 15.5L17 21L12 17.5L7 21L8.5 15.5L3 11L9.5 9.5L12 3Z"
-                    fill="#38bdf8"
+                    fill="#ffffff"
                   />
-                  <circle cx="12" cy="12" r="2.5" fill="#ffffff" />
+                  <circle cx="12" cy="12" r="2.5" fill="#0284c7" />
                 </svg>
               </span>
               <div>
                 <div className="font-bold text-base tracking-tight">Samadhan AI 2.0</div>
-                <div className="text-[11px] text-sky-300">
+                <div className="text-[11px] font-medium text-sky-700">
                   Turning Public Complaints into Smarter Solutions
                 </div>
               </div>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
+            <p className="text-xs text-slate-600 leading-relaxed max-w-sm">
               Grievance root-cause intelligence, Digital Twin spatial analytics, and repeat-complaint
               prevention workbench built around Madhya Pradesh CM Helpline 181 workflows.
             </p>
           </div>
 
           <div className="lg:col-span-2 space-y-2.5">
-            <h3 className="text-xs font-semibold text-white tracking-wide">Platform</h3>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <h3 className="text-xs font-semibold text-slate-900 tracking-wide">Platform</h3>
+            <ul className="space-y-2 text-xs text-slate-600">
               <li>
-                <a href="#home" className="hover:text-white transition-colors">
+                <a href="#home" className="hover:text-slate-900 transition-colors">
                   Home
                 </a>
               </li>
               <li>
-                <a href="#features" className="hover:text-white transition-colors">
+                <a href="#features" className="hover:text-slate-900 transition-colors">
                   Capabilities
                 </a>
               </li>
               <li>
-                <a href="#how-it-works" className="hover:text-white transition-colors">
+                <a href="#how-it-works" className="hover:text-slate-900 transition-colors">
                   Workflow
                 </a>
               </li>
@@ -1322,7 +1322,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenPublicPortal}
-                    className="text-emerald-300 hover:text-emerald-200 transition-colors text-left"
+                    className="text-emerald-700 font-medium hover:text-emerald-900 transition-colors text-left"
                   >
                     Public Portal
                   </button>
@@ -1332,7 +1332,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setOverviewOpen(true)}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-slate-900 transition-colors text-left"
                 >
                   Overview Guide
                 </button>
@@ -1341,15 +1341,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="lg:col-span-3 space-y-2.5">
-            <h3 className="text-xs font-semibold text-white tracking-wide">
+            <h3 className="text-xs font-semibold text-slate-900 tracking-wide">
               Samadhan 2.0 Modules
             </h3>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <button
                   type="button"
                   onClick={() => onEnterWorkspace('digital-twin')}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-slate-900 transition-colors text-left"
                 >
                   MP Digital Twin
                 </button>
@@ -1358,7 +1358,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onEnterWorkspace('copilot')}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-slate-900 transition-colors text-left"
                 >
                   AI Governance Copilot
                 </button>
@@ -1367,7 +1367,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onEnterWorkspace('knowledge-graph')}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-slate-900 transition-colors text-left"
                 >
                   Root-Cause Knowledge Graph
                 </button>
@@ -1376,7 +1376,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onEnterWorkspace('predictive')}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-slate-900 transition-colors text-left"
                 >
                   Predictive &amp; What-If Lab
                 </button>
@@ -1385,7 +1385,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onGoToLogin}
-                  className="font-semibold text-sky-300 hover:text-sky-200 transition-colors text-left"
+                  className="font-semibold text-sky-700 hover:text-sky-900 transition-colors text-left"
                 >
                   Officer Portal Login &rarr;
                 </button>
@@ -1394,32 +1394,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="lg:col-span-3 space-y-2.5">
-            <h3 className="text-xs font-semibold text-white tracking-wide">
+            <h3 className="text-xs font-semibold text-slate-900 tracking-wide">
               Governance &amp; Safeguards
             </h3>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li className="flex items-center gap-2">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>Automated PII Redaction on Ingestion</span>
               </li>
               <li className="flex items-center gap-2">
-                <Lock className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                <Lock className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                 <span>6-Tier Server-Enforced RBAC Access</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>Human-in-the-Loop Hypothesis Audit</span>
               </li>
               <li className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                 <span>Zero-PII Digital Twin &amp; Public Portal</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-slate-800">
-          <div className="max-w-[1260px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div className="border-t border-slate-300/70">
+          <div className="max-w-[1260px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
             <div>
               &copy; 2026 Samadhan AI &middot; Madhya Pradesh Grievance Root-Cause Intelligence
             </div>
@@ -1440,7 +1440,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Samadhan AI End-to-End Intelligence Lifecycle"
-            className="fixed inset-0 z-50 bg-[#040914]/80 backdrop-blur-sm flex items-center justify-center p-4 perspective-1400"
+            className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 perspective-1400"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.92, rotateX: 10, y: 20 }}
@@ -1449,12 +1449,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               className="navy-glass-elevated rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl"
             >
-              <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-700/80">
+              <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-300/70">
                 <div>
-                  <h3 className="text-lg font-bold text-white">
+                  <h3 className="text-lg font-bold text-slate-900">
                     From Reactive Ticket Closing to Preventive Governance
                   </h3>
-                  <p className="text-xs text-slate-300 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     How Samadhan AI 2.0 transforms public grievance operations across 6 core stages
                   </p>
                 </div>
@@ -1462,7 +1462,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   type="button"
                   aria-label="Close overview dialog"
                   onClick={() => setOverviewOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                  className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 neu-btn"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1477,21 +1477,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   ['5. Predictive & What-If Lab', 'Forecasts 7–30 day complaint load with uncertainty intervals and simulates preventive interventions.'],
                   ['6. Officer Verification & Security', 'Human officers verify root causes, trigger workflows, and monitor active sessions & RBAC audit logs.'],
                 ].map(([title, body]) => (
-                  <div key={title} className="bg-[#0B1528] border border-slate-700/80 rounded-xl p-3.5">
-                    <div className="font-semibold text-sky-300">{title}</div>
-                    <p className="text-slate-300 mt-1 leading-relaxed">{body}</p>
+                  <div key={title} className="neu-well rounded-xl p-3.5">
+                    <div className="font-semibold text-sky-700">{title}</div>
+                    <p className="text-slate-600 mt-1 leading-relaxed">{body}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-700/80">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-300/70">
                 <button
                   type="button"
                   onClick={() => {
                     setOverviewOpen(false);
                     onGoToLogin();
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-sky-200 bg-sky-500/15 border border-sky-400/30 hover:bg-sky-500/25 rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-sky-700 neu-btn rounded-xl"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   Officer Login
@@ -1500,7 +1500,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setOverviewOpen(false)}
-                    className="px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-lg"
+                    className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-white/60 rounded-xl"
                   >
                     Close
                   </button>
@@ -1510,7 +1510,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       setOverviewOpen(false);
                       onEnterWorkspace('command-center');
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-sky-600 text-white rounded-lg hover:bg-sky-500"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-sky-600 text-white rounded-xl hover:bg-sky-700 shadow-sm"
                   >
                     Launch Interactive Command Center
                     <ArrowRight className="w-3.5 h-3.5" />

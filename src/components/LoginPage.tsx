@@ -181,22 +181,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen navy-canvas-bg text-slate-100 flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen navy-canvas-bg text-slate-900 flex flex-col relative overflow-x-hidden">
       <header className="px-6 py-4 flex items-center justify-between max-w-[1200px] w-full mx-auto relative z-10">
         <button
           type="button"
           onClick={onBackToLanding}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Samadhan AI Overview
         </button>
-        <div className="text-sm font-bold text-sky-300 tracking-tight">Samadhan AI 2.0</div>
+        <div className="text-sm font-bold text-sky-700 tracking-tight">Samadhan AI 2.0</div>
       </header>
 
       <main className="flex-1 flex items-center justify-center px-6 py-6 relative z-10 perspective-1400">
         <div className="max-w-[1080px] w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Navy Glass Info Panel with 3D Entrance + Tilt */}
+          {/* Left Light Neumorphic Info Panel with 3D Entrance + Tilt */}
           <motion.div
             initial={{ opacity: 0, x: -42, rotateY: 10 }}
             animate={{ opacity: 1, x: 0, rotateY: 0 }}
@@ -204,25 +204,25 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             className="lg:col-span-5"
           >
             <Tilt3DCard maxTilt={6} liftZ={12} glare className="h-full rounded-2xl">
-              <div className="h-full navy-sidebar text-slate-100 rounded-2xl p-7 flex flex-col justify-between space-y-6">
+              <div className="h-full navy-sidebar text-slate-900 rounded-2xl p-7 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 text-xs font-medium text-sky-300">
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-sky-700">
                     <ShieldCheck className="w-4 h-4" />
                     Server-Verified RBAC Portal
                   </div>
 
-                  <h1 className="text-2xl font-bold text-white leading-snug">
+                  <h1 className="text-2xl font-bold text-slate-900 leading-snug">
                     Samadhan AI Officer Intelligence Portal
                   </h1>
 
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     Select one of the 6 role-based access tiers to test server-enforced permissions
                     across Madhya Pradesh grievance intelligence, AI Copilot, Digital Twin, root-cause
                     verification, and preventive workflows.
                   </p>
                 </div>
 
-                <div className="bg-[#111E35] border border-slate-700/80 rounded-xl p-4 overflow-hidden">
+                <div className="neu-well rounded-xl p-4 overflow-hidden">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={activePreset.role}
@@ -232,14 +232,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                       className="space-y-2.5"
                     >
-                      <div className="text-[11px] text-sky-300 font-medium">
+                      <div className="text-[11px] text-sky-700 font-semibold">
                         Selected Role &middot; {activePreset.role}
                       </div>
-                      <div className="text-sm font-semibold text-white">{activePreset.name}</div>
-                      <div className="text-xs text-slate-300 leading-relaxed">
+                      <div className="text-sm font-bold text-slate-900">{activePreset.name}</div>
+                      <div className="text-xs text-slate-600 leading-relaxed">
                         {activePreset.description}
                       </div>
-                      <div className="pt-2 border-t border-slate-700/80 text-[11px] text-emerald-300 flex items-center gap-1.5">
+                      <div className="pt-2 border-t border-slate-300/70 text-[11px] font-medium text-emerald-700 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                         <span>{activePreset.clearance}</span>
                       </div>
@@ -247,14 +247,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </AnimatePresence>
                 </div>
 
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-slate-500">
                   HMAC Bearer session held in memory only · Citizen PII masked on ingestion
                 </div>
               </div>
             </Tilt3DCard>
           </motion.div>
 
-          {/* Right Dark Navy Glass Login Card */}
+          {/* Right Light Neumorphic Login Card */}
           <motion.div
             initial={{ opacity: 0, x: 42, rotateY: -10 }}
             animate={{ opacity: 1, x: 0, rotateY: 0 }}
@@ -262,18 +262,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             className="lg:col-span-7 glass-3d-frame rounded-2xl p-7 sm:p-8 flex flex-col justify-center space-y-5"
           >
             <div>
-              <h2 className="text-xl font-bold text-white">Sign In to Command Center</h2>
-              <p className="text-xs text-slate-300 mt-1">
+              <h2 className="text-xl font-bold text-slate-900">Sign In to Command Center</h2>
+              <p className="text-xs text-slate-600 mt-1">
                 Preview any administrative role immediately or sign in with a custom scrypt-hashed passcode
               </p>
             </div>
 
             {/* 6-Role RBAC Selector */}
             <div>
-              <div className="text-xs font-medium text-slate-300 mb-2">
+              <div className="text-xs font-semibold text-slate-700 mb-2">
                 Select RBAC Role (6 Enforcement Tiers)
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 bg-[#0B1528] border border-slate-700/80 rounded-xl">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 neu-well rounded-xl">
                 {ROLE_PRESETS.map((preset) => {
                   const active = selectedRole === preset.role;
                   return (
@@ -283,15 +283,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={() => handleRoleChange(preset.role)}
                       className={`relative px-2.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
                         active
-                          ? 'text-sky-100 font-semibold'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                          ? 'text-white font-semibold'
+                          : 'text-slate-700 hover:text-slate-900 hover:bg-white/50'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="login-role-active-bg"
                           transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                          className="absolute inset-0 rounded-lg bg-sky-500/25 border border-sky-400/45"
+                          className="absolute inset-0 rounded-lg bg-sky-600 shadow-sm"
                         />
                       )}
                       <span className="relative z-10">{preset.shortLabel}</span>
@@ -305,7 +305,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div>
                 <label
                   htmlFor="login-email"
-                  className="block text-xs font-medium text-slate-300 mb-1"
+                  className="block text-xs font-semibold text-slate-700 mb-1"
                 >
                   Official Email / Officer ID
                 </label>
@@ -316,7 +316,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="officer@mp.gov.in"
-                  className="w-full px-3.5 py-2.5 text-sm navy-input rounded-lg focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm navy-input rounded-xl focus:outline-none"
                 />
               </div>
 
@@ -324,7 +324,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <div>
                   <label
                     htmlFor="login-password"
-                    className="block text-xs font-medium text-slate-300 mb-1"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
                   >
                     Access Passcode (Optional for Demo Entry)
                   </label>
@@ -335,13 +335,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Set or enter passcode"
-                      className="w-full pl-3.5 pr-10 py-2.5 text-sm navy-input rounded-lg focus:outline-none"
+                      className="w-full pl-3.5 pr-10 py-2.5 text-sm navy-input rounded-xl focus:outline-none"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword((s) => !s)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-900"
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -355,7 +355,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <div>
                   <label
                     htmlFor="login-jurisdiction"
-                    className="block text-xs font-medium text-slate-300 mb-1"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
                   >
                     Jurisdiction Scope
                   </label>
@@ -363,10 +363,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     id="login-jurisdiction"
                     value={jurisdiction}
                     onChange={(e) => setJurisdiction(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm navy-input rounded-lg focus:outline-none"
+                    className="w-full px-3 py-2.5 text-sm navy-input rounded-xl focus:outline-none"
                   >
                     {MP_JURISDICTIONS.map((j) => (
-                      <option key={j} value={j} className="bg-[#0B1528] text-slate-100">
+                      <option key={j} value={j} className="bg-[#EDF2F8] text-slate-900">
                         {j}
                       </option>
                     ))}
@@ -374,9 +374,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-sky-400" />
+                  <Lock className="w-3.5 h-3.5 text-sky-600" />
                   Server-signed HMAC Bearer session
                 </span>
                 <span>scrypt salted credential hash</span>
@@ -385,7 +385,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               {error && (
                 <div
                   role="alert"
-                  className="bg-red-500/15 border border-red-400/40 rounded-lg p-3 text-xs text-red-200"
+                  className="bg-rose-50 border border-rose-300 rounded-xl p-3 text-xs text-rose-800"
                 >
                   {error}
                 </div>
@@ -396,7 +396,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   type="button"
                   disabled={verifying}
                   onClick={handleInstantDemo}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold bg-sky-600 text-white rounded-xl hover:bg-sky-500 transition-colors disabled:opacity-60 whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold bg-sky-600 text-white rounded-xl hover:bg-sky-700 shadow-[5px_5px_14px_rgba(2,132,199,0.34)] transition-colors disabled:opacity-60 whitespace-nowrap"
                 >
                   <UserCheck className="w-4 h-4" />
                   {verifying ? 'Issuing Session...' : `Enter as ${activePreset.shortLabel}`}
@@ -405,7 +405,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="submit"
                   disabled={verifying}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#111E35] border border-slate-600 text-slate-100 rounded-xl hover:bg-slate-800 transition-colors disabled:opacity-60 whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold neu-btn rounded-xl transition-colors disabled:opacity-60 whitespace-nowrap"
                 >
                   Sign In with Passcode
                   <ArrowRight className="w-4 h-4" />

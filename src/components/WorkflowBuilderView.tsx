@@ -139,17 +139,17 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <section className="navy-glass rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 mb-1">
               <Workflow className="w-4 h-4" />
               Rule-Based Governance Automation
             </div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-slate-900">
               Automated Escalation Workflow Builder
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Define condition-to-escalation rules with officer approval gates, SLA timers, and dry-run simulation over live grievance records
             </p>
           </div>
@@ -157,21 +157,21 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
             <button
               type="button"
               onClick={() => setFormOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-700 shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               New Escalation Rule
             </button>
           ) : (
-            <span className="text-xs text-amber-200 bg-amber-500/15 border border-amber-400/30 px-3 py-1.5 rounded-lg">
+            <span className="text-xs text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-lg">
               Read-only role active
             </span>
           )}
         </div>
 
         {formOpen && (
-          <form onSubmit={handleCreate} className="bg-slate-900/75 border border-slate-700/80 rounded-xl p-4 space-y-3">
-            <div className="text-xs font-semibold text-slate-100">Create Automated Escalation Rule</div>
+          <form onSubmit={handleCreate} className="neu-well rounded-xl p-4 space-y-3">
+            <div className="text-xs font-semibold text-slate-900">Create Automated Escalation Rule</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 required
@@ -214,11 +214,11 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
               <div>
-                <label htmlFor="wf-minrep" className="block text-[10px] text-slate-400 mb-1">Min Repeat Count</label>
+                <label htmlFor="wf-minrep" className="block text-[10px] font-medium text-slate-600 mb-1">Min Repeat Count</label>
                 <input id="wf-minrep" type="number" min={1} max={20} value={minRepeat} onChange={(e) => setMinRepeat(Number(e.target.value))} className="w-full px-2.5 py-1.5 text-xs navy-input rounded-lg" />
               </div>
               <div>
-                <label htmlFor="wf-role" className="block text-[10px] text-slate-400 mb-1">Escalate To Role</label>
+                <label htmlFor="wf-role" className="block text-[10px] font-medium text-slate-600 mb-1">Escalate To Role</label>
                 <select id="wf-role" value={assignRole} onChange={(e) => setAssignRole(e.target.value as UserRole)} className="w-full px-2.5 py-1.5 text-xs navy-input rounded-lg">
                   <option value="Department Administrator">Department Administrator</option>
                   <option value="State Administrator">State Administrator</option>
@@ -227,24 +227,24 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
                 </select>
               </div>
               <div>
-                <label htmlFor="wf-sla" className="block text-[10px] text-slate-400 mb-1">SLA Deadline (Hours)</label>
+                <label htmlFor="wf-sla" className="block text-[10px] font-medium text-slate-600 mb-1">SLA Deadline (Hours)</label>
                 <input id="wf-sla" type="number" min={1} max={168} value={slaHours} onChange={(e) => setSlaHours(Number(e.target.value))} className="w-full px-2.5 py-1.5 text-xs navy-input rounded-lg" />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <label className="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={requiresApproval}
                   onChange={(e) => setRequiresApproval(e.target.checked)}
-                  className="rounded border-slate-600 bg-slate-900"
+                  className="rounded border-slate-400 accent-sky-600"
                 />
                 Require human officer approval gate before auto-dispatch
               </label>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setFormOpen(false)} className="px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 rounded-lg">Cancel</button>
-                <button type="submit" disabled={creating} className="px-4 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500">
+                <button type="button" onClick={() => setFormOpen(false)} className="neu-btn px-3 py-1.5 text-xs text-slate-700 rounded-lg">Cancel</button>
+                <button type="submit" disabled={creating} className="px-4 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-700 shadow-sm">
                   {creating ? 'Creating...' : 'Save Rule'}
                 </button>
               </div>
@@ -254,15 +254,15 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
       </section>
 
       {error && (
-        <div role="alert" className="bg-rose-500/15 border border-rose-400/30 rounded-lg p-3.5 text-xs text-rose-200 flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 shrink-0" />
+        <div role="alert" className="bg-rose-50 border border-rose-300 rounded-xl p-3.5 text-xs text-rose-900 flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
 
       {notice && (
-        <div role="status" className="bg-emerald-500/15 border border-emerald-400/30 rounded-lg p-3.5 text-xs text-emerald-100 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+        <div role="status" className="bg-emerald-50 border border-emerald-300 rounded-xl p-3.5 text-xs text-emerald-900 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span>{notice}</span>
         </div>
       )}
@@ -270,30 +270,30 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
       {/* Rules List */}
       <section className="space-y-3">
         {loading ? (
-          <div className="navy-glass rounded-xl p-8 text-center text-xs text-slate-300 flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+          <div className="navy-glass rounded-2xl p-8 text-center text-xs text-slate-600 flex items-center justify-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin text-sky-600" />
             Loading escalation workflows...
           </div>
         ) : (
           workflows.map((wf) => (
-            <article key={wf.id} className="navy-glass rounded-xl p-5 space-y-3">
+            <article key={wf.id} className="navy-glass rounded-2xl p-5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="font-mono text-sky-300">{wf.id}</span>
+                    <span className="font-mono font-semibold text-sky-700">{wf.id}</span>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
                         wf.enabled
-                          ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35'
-                          : 'bg-slate-800 text-slate-400 border-slate-600'
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                          : 'bg-slate-200 text-slate-700 border-slate-300'
                       }`}
                     >
                       {wf.enabled ? 'Active' : 'Paused'}
                     </span>
-                    <span className="text-slate-400 tabular-nums">Triggered {wf.triggerCount}x</span>
+                    <span className="text-slate-600 tabular-nums">Triggered {wf.triggerCount}x</span>
                   </div>
-                  <h3 className="text-base font-semibold text-slate-100 mt-1">{wf.name}</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">{wf.description}</p>
+                  <h3 className="text-base font-semibold text-slate-900 mt-1">{wf.name}</h3>
+                  <p className="text-xs text-slate-600 mt-0.5">{wf.description}</p>
                 </div>
 
                 {canManage && (
@@ -301,7 +301,7 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleToggle(wf)}
-                      className="px-3 py-1.5 text-xs border border-slate-600 text-slate-200 hover:bg-slate-800 rounded-lg"
+                      className="neu-btn px-3 py-1.5 text-xs font-medium text-slate-700 rounded-lg"
                     >
                       {wf.enabled ? 'Disable' : 'Enable'}
                     </button>
@@ -309,7 +309,7 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
                       type="button"
                       disabled={runningId === wf.id}
                       onClick={() => handleTestRun(wf)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-700 shadow-sm disabled:opacity-50"
                     >
                       {runningId === wf.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
                       Test Run
@@ -318,17 +318,17 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs neu-well rounded-xl p-3">
                 <div>
-                  <span className="text-slate-400 font-semibold">WHEN: </span>
-                  <span className="text-slate-200">
+                  <span className="text-slate-600 font-semibold">WHEN: </span>
+                  <span className="text-slate-800">
                     District={wf.condition.district} &middot; Dept={wf.condition.department} &middot;
                     Repeat &ge; {wf.condition.minRepeatCount} &middot; Severity &ge; {wf.condition.minSeverity}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 font-semibold">THEN: </span>
-                  <span className="text-sky-200">
+                  <span className="text-slate-600 font-semibold">THEN: </span>
+                  <span className="text-sky-800 font-medium">
                     Assign {wf.action.assignToRole} ({wf.action.escalationDeadlineHours}h SLA) &middot;{' '}
                     {wf.action.requiresOfficerApproval ? 'Officer Approval Gate ON' : 'Auto-Dispatch'}
                   </span>
@@ -340,16 +340,16 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
       </section>
 
       {/* Execution History */}
-      <section className="navy-glass rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-800">
-          <h3 className="text-sm font-semibold text-slate-100">
+      <section className="navy-glass rounded-2xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-300/70">
+          <h3 className="text-sm font-semibold text-slate-900">
             Workflow Execution &amp; Test Run History ({executions.length})
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="navy-table-head border-b border-slate-800 font-semibold">
+              <tr className="navy-table-head border-b border-slate-300/70 font-semibold">
                 <th className="py-2.5 px-4">Rule</th>
                 <th className="py-2.5 px-3">Matched Ref</th>
                 <th className="py-2.5 px-3">District</th>
@@ -358,15 +358,15 @@ export const WorkflowBuilderView: React.FC<WorkflowBuilderViewProps> = ({
                 <th className="py-2.5 px-4">Approval Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-slate-300/60">
               {executions.map((ex) => (
-                <tr key={ex.id} className="hover:bg-slate-800/40">
-                  <td className="py-2.5 px-4 font-medium text-slate-100">{ex.ruleName}</td>
-                  <td className="py-2.5 px-3 font-mono text-sky-300">{ex.matchedComplaintRef}</td>
-                  <td className="py-2.5 px-3 text-slate-200">{ex.district}</td>
-                  <td className="py-2.5 px-3 text-slate-300">{ex.assignedRole}</td>
-                  <td className="py-2.5 px-3 font-mono text-slate-300">{ex.escalationDeadlineHours}h</td>
-                  <td className="py-2.5 px-4 font-semibold text-amber-200">{ex.approvalStatus}</td>
+                <tr key={ex.id} className="hover:bg-white/45">
+                  <td className="py-2.5 px-4 font-medium text-slate-900">{ex.ruleName}</td>
+                  <td className="py-2.5 px-3 font-mono font-semibold text-sky-700">{ex.matchedComplaintRef}</td>
+                  <td className="py-2.5 px-3 text-slate-800">{ex.district}</td>
+                  <td className="py-2.5 px-3 text-slate-700">{ex.assignedRole}</td>
+                  <td className="py-2.5 px-3 font-mono text-slate-700">{ex.escalationDeadlineHours}h</td>
+                  <td className="py-2.5 px-4 font-semibold text-amber-800">{ex.approvalStatus}</td>
                 </tr>
               ))}
             </tbody>

@@ -17,11 +17,11 @@ interface ResolutionQualityViewProps {
 }
 
 const FLAG_STYLES: Record<string, string> = {
-  Effective: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35',
-  'Needs Review': 'bg-amber-500/15 text-amber-200 border-amber-400/35',
-  'Potentially Ineffective': 'bg-rose-500/15 text-rose-200 border-rose-400/35',
-  'Unverified Closure': 'bg-sky-500/15 text-sky-200 border-sky-400/35',
-  'Not Yet Closed': 'bg-slate-800 text-slate-300 border-slate-600',
+  Effective: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+  'Needs Review': 'bg-amber-100 text-amber-800 border-amber-300',
+  'Potentially Ineffective': 'bg-rose-100 text-rose-800 border-rose-300',
+  'Unverified Closure': 'bg-sky-100 text-sky-800 border-sky-300',
+  'Not Yet Closed': 'bg-slate-200 text-slate-800 border-slate-300',
 };
 
 export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
@@ -102,61 +102,61 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
   return (
     <div className="space-y-6">
       {/* KPI Overview */}
-      <section className="navy-glass rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-slate-900">
               Resolution-Quality Intelligence &amp; Post-Closure Audit
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Detects premature or paper-only closures by correlating reopening history, inspection evidence, and post-closure repeat complaints in the same ward/service
             </p>
           </div>
-          <span className="text-[11px] font-medium px-2.5 py-1 rounded bg-sky-500/15 text-sky-200 border border-sky-400/30">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-300">
             Explainable Scoring (0–100)
           </span>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 pt-3 border-t border-slate-800">
-          <div className="bg-slate-900/70 border border-slate-700/70 rounded-lg p-3.5">
-            <div className="text-[11px] font-medium text-slate-400">Closures Evaluated</div>
-            <div className="text-xl font-semibold text-slate-100 font-mono tabular-nums mt-1">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 pt-3 border-t border-slate-300/70">
+          <div className="neu-well rounded-xl p-3.5">
+            <div className="text-[11px] font-medium text-slate-600">Closures Evaluated</div>
+            <div className="text-xl font-semibold text-slate-900 font-mono tabular-nums mt-1">
               {summary.evaluatedCount}
             </div>
           </div>
-          <div className="bg-slate-900/70 border border-slate-700/70 rounded-lg p-3.5">
-            <div className="text-[11px] font-medium text-slate-400">Avg. Quality Score</div>
-            <div className="text-xl font-semibold text-sky-300 font-mono tabular-nums mt-1">
+          <div className="neu-well rounded-xl p-3.5">
+            <div className="text-[11px] font-medium text-slate-600">Avg. Quality Score</div>
+            <div className="text-xl font-semibold text-sky-700 font-mono tabular-nums mt-1">
               {summary.avgScore}/100
             </div>
           </div>
           <button
             type="button"
             onClick={() => setFlagFilter('Potentially Ineffective')}
-            className="bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/30 rounded-lg p-3.5 text-left transition-colors"
+            className="bg-rose-50 hover:bg-rose-100/80 border border-rose-300 rounded-xl p-3.5 text-left transition-colors"
           >
-            <div className="text-[11px] font-medium text-rose-200">Potentially Ineffective</div>
-            <div className="text-xl font-semibold text-rose-300 font-mono tabular-nums mt-1">
+            <div className="text-[11px] font-medium text-rose-800">Potentially Ineffective</div>
+            <div className="text-xl font-semibold text-rose-700 font-mono tabular-nums mt-1">
               {summary.potentiallyIneffectiveCount}
             </div>
           </button>
           <button
             type="button"
             onClick={() => setFlagFilter('Unverified Closure')}
-            className="bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/30 rounded-lg p-3.5 text-left transition-colors"
+            className="bg-sky-50 hover:bg-sky-100/80 border border-sky-300 rounded-xl p-3.5 text-left transition-colors"
           >
-            <div className="text-[11px] font-medium text-sky-200">Unverified Closure</div>
-            <div className="text-xl font-semibold text-sky-300 font-mono tabular-nums mt-1">
+            <div className="text-[11px] font-medium text-sky-800">Unverified Closure</div>
+            <div className="text-xl font-semibold text-sky-700 font-mono tabular-nums mt-1">
               {summary.unverifiedClosureCount}
             </div>
           </button>
           <button
             type="button"
             onClick={() => setFlagFilter('Effective')}
-            className="bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/30 rounded-lg p-3.5 text-left transition-colors"
+            className="bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-300 rounded-xl p-3.5 text-left transition-colors"
           >
-            <div className="text-[11px] font-medium text-emerald-200">Effective Closures</div>
-            <div className="text-xl font-semibold text-emerald-300 font-mono tabular-nums mt-1">
+            <div className="text-[11px] font-medium text-emerald-800">Effective Closures</div>
+            <div className="text-xl font-semibold text-emerald-700 font-mono tabular-nums mt-1">
               {summary.effectiveCount}
             </div>
           </button>
@@ -165,7 +165,7 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
         {/* Filter Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
           <div>
-            <label htmlFor="rq-flag" className="block text-[11px] font-medium text-slate-300 mb-1">
+            <label htmlFor="rq-flag" className="block text-[11px] font-medium text-slate-700 mb-1">
               Resolution Quality Flag
             </label>
             <select
@@ -182,7 +182,7 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="rq-dept" className="block text-[11px] font-medium text-slate-300 mb-1">
+            <label htmlFor="rq-dept" className="block text-[11px] font-medium text-slate-700 mb-1">
               Department
             </label>
             <select
@@ -200,7 +200,7 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
             </select>
           </div>
           <div>
-            <label htmlFor="rq-dist" className="block text-[11px] font-medium text-slate-300 mb-1">
+            <label htmlFor="rq-dist" className="block text-[11px] font-medium text-slate-700 mb-1">
               District
             </label>
             <select
@@ -221,43 +221,43 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
       </section>
 
       {error && (
-        <div role="alert" className="bg-rose-500/15 border border-rose-400/30 rounded-lg p-3.5 text-xs text-rose-200 flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 shrink-0" />
+        <div role="alert" className="bg-rose-50 border border-rose-300 rounded-xl p-3.5 text-xs text-rose-800 flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {notice && (
-        <div role="status" className="bg-emerald-500/15 border border-emerald-400/30 rounded-lg p-3.5 text-xs text-emerald-100 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+        <div role="status" className="bg-emerald-50 border border-emerald-300 rounded-xl p-3.5 text-xs text-emerald-900 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span>{notice}</span>
         </div>
       )}
 
       {/* Assessments List */}
       <section className="space-y-3">
-        <div className="text-xs text-slate-300 px-1">
-          Showing <strong className="text-slate-100 tabular-nums">{assessments.length}</strong> of{' '}
-          <strong className="text-slate-100 tabular-nums">{totalMatching}</strong> evaluated records
+        <div className="text-xs text-slate-600 px-1">
+          Showing <strong className="text-slate-900 tabular-nums">{assessments.length}</strong> of{' '}
+          <strong className="text-slate-900 tabular-nums">{totalMatching}</strong> evaluated records
         </div>
 
         {loading ? (
-          <div className="navy-glass rounded-xl p-10 text-center text-sm text-slate-300 flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+          <div className="navy-glass rounded-2xl p-10 text-center text-sm text-slate-600 flex items-center justify-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin text-sky-600" />
             Evaluating closure durability and repeat patterns...
           </div>
         ) : assessments.length === 0 ? (
-          <div className="navy-glass rounded-xl p-10 text-center text-sm text-slate-400">
+          <div className="navy-glass rounded-2xl p-10 text-center text-sm text-slate-600">
             No closures match the selected filter criteria.
           </div>
         ) : (
           <div className="space-y-4">
             {assessments.map((a) => (
-              <article key={a.complaintId} className="navy-glass rounded-xl p-5 space-y-3">
+              <article key={a.complaintId} className="navy-glass rounded-2xl p-5 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                      <span className="font-mono font-semibold text-sky-300">{a.helplineRef}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                      <span className="font-mono font-semibold text-sky-700">{a.helplineRef}</span>
                       <span aria-hidden="true">&middot;</span>
                       <span>{a.district}</span>
                       <span aria-hidden="true">&middot;</span>
@@ -268,17 +268,17 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
                     <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded border ${
-                          FLAG_STYLES[a.flag] || 'bg-slate-800 text-slate-300 border-slate-600'
+                          FLAG_STYLES[a.flag] || 'bg-slate-200 text-slate-800 border-slate-300'
                         }`}
                       >
                         {a.flag === 'Potentially Ineffective' && <AlertTriangle className="w-3.5 h-3.5" />}
                         {a.flag === 'Effective' && <CheckCircle2 className="w-3.5 h-3.5" />}
                         {a.flag}
                       </span>
-                      <span className="text-xs font-mono font-semibold text-slate-100 tabular-nums">
+                      <span className="text-xs font-mono font-semibold text-slate-900 tabular-nums">
                         Quality Score: {a.score}/100
                       </span>
-                      <span className="text-xs text-slate-300 tabular-nums">
+                      <span className="text-xs text-slate-600 tabular-nums">
                         Reopened: {a.reopenCount}x &middot; Post-closure similar complaints:{' '}
                         {a.subsequentSimilarCount}
                         {typeof a.daysBetweenClosureAndRecurrence === 'number'
@@ -290,17 +290,17 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
                 </div>
 
                 {a.resolutionDescription && (
-                  <div className="bg-slate-900/70 border border-slate-700/80 rounded-lg p-3 text-xs text-slate-200">
-                    <span className="font-semibold text-slate-100">Recorded Departmental Closure Note: </span>
+                  <div className="neu-well rounded-xl p-3 text-xs text-slate-700">
+                    <span className="font-semibold text-slate-900">Recorded Departmental Closure Note: </span>
                     {a.resolutionDescription}
                   </div>
                 )}
 
                 <div>
-                  <div className="text-[11px] font-semibold text-slate-400 mb-1">
+                  <div className="text-[11px] font-semibold text-slate-600 mb-1">
                     Explainable Assessment Factors ({a.methodologyNote})
                   </div>
-                  <ul className="list-disc pl-5 space-y-1 text-xs text-slate-300">
+                  <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700">
                     {a.factors.map((f, idx) => (
                       <li key={idx}>{f}</li>
                     ))}
@@ -308,9 +308,9 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
                 </div>
 
                 {a.officerReviewNote && (
-                  <div className="bg-emerald-500/15 border border-emerald-400/30 rounded-lg p-3 text-xs text-emerald-100">
+                  <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs text-emerald-900">
                     <div className="font-semibold flex items-center gap-1.5">
-                      <ClipboardCheck className="w-3.5 h-3.5 text-emerald-400" />
+                      <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600" />
                       Officer Audit Note ({a.reviewedBy})
                     </div>
                     <p className="mt-0.5">{a.officerReviewNote}</p>
@@ -318,7 +318,7 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
                 )}
 
                 {canReview && (
-                  <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center gap-2">
+                  <div className="pt-2 border-t border-slate-300/70 flex flex-wrap items-center gap-2">
                     <input
                       type="text"
                       aria-label={`Audit review note for ${a.helplineRef}`}
@@ -336,7 +336,7 @@ export const ResolutionQualityView: React.FC<ResolutionQualityViewProps> = ({
                       type="button"
                       disabled={savingId === a.complaintId}
                       onClick={() => handleSubmitReview(a.complaintId)}
-                      className="px-3.5 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 disabled:opacity-60 whitespace-nowrap"
+                      className="px-3.5 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 disabled:opacity-60 whitespace-nowrap shadow-sm"
                     >
                       {savingId === a.complaintId ? 'Saving...' : 'Save Audit Review'}
                     </button>

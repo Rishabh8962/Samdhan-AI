@@ -161,12 +161,12 @@ export const VoiceAssistantControls: React.FC<VoiceAssistantControlsProps> = ({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center p-0.5 bg-slate-900 border border-slate-700 rounded-lg text-[11px]">
+        <div className="inline-flex items-center p-0.5 neu-well rounded-xl text-[11px]">
           <button
             type="button"
             onClick={() => onLanguageChange('en')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-              language === 'en' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
+              language === 'en' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             English (en-IN)
@@ -174,8 +174,8 @@ export const VoiceAssistantControls: React.FC<VoiceAssistantControlsProps> = ({
           <button
             type="button"
             onClick={() => onLanguageChange('hi')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-              language === 'hi' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
+              language === 'hi' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             हिन्दी (hi-IN)
@@ -186,13 +186,13 @@ export const VoiceAssistantControls: React.FC<VoiceAssistantControlsProps> = ({
           <button
             type="button"
             onClick={handleMicToggle}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl transition-colors ${
               listening
-                ? 'bg-rose-500/20 border-rose-400/50 text-rose-200 animate-pulse'
-                : 'bg-slate-800/80 border-slate-600 text-slate-200 hover:bg-slate-700'
+                ? 'bg-rose-100 border border-rose-400 text-rose-800 animate-pulse'
+                : 'neu-btn'
             }`}
           >
-            {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-sky-400" />}
+            {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-sky-600" />}
             {listening ? 'Stop Listening' : language === 'hi' ? 'आवाज़ से पूछें' : 'Voice Query'}
           </button>
 
@@ -201,16 +201,16 @@ export const VoiceAssistantControls: React.FC<VoiceAssistantControlsProps> = ({
               type="button"
               disabled={!ttsSupported}
               onClick={handleReadAloudToggle}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-800/80 border border-slate-600 text-slate-200 hover:bg-slate-700 rounded-lg disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium neu-btn rounded-xl disabled:opacity-45"
             >
               {speaking ? (
                 <>
-                  <VolumeX className="w-3.5 h-3.5 text-rose-400" />
+                  <VolumeX className="w-3.5 h-3.5 text-rose-600" />
                   Stop Audio
                 </>
               ) : (
                 <>
-                  <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
                   Read Aloud
                 </>
               )}
@@ -220,12 +220,12 @@ export const VoiceAssistantControls: React.FC<VoiceAssistantControlsProps> = ({
       </div>
 
       {consentPromptOpen && (
-        <div className="bg-sky-500/15 border border-sky-400/35 rounded-lg p-3 text-xs text-sky-100 space-y-2">
+        <div className="bg-sky-50 border border-sky-300 rounded-xl p-3 text-xs text-sky-900 space-y-2">
           <div className="font-semibold flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-sky-300" />
+            <ShieldCheck className="w-4 h-4 text-sky-600" />
             Microphone Consent Required for Voice Assistant
           </div>
-          <p className="text-slate-200">
+          <p className="text-slate-700">
             Audio is processed locally via your browser Speech Recognition API ({language === 'hi' ? 'hi-IN' : 'en-IN'}) only while recording is active. No audio recordings are persisted on the server.
           </p>
           <div className="flex items-center gap-2">
@@ -236,14 +236,14 @@ export const VoiceAssistantControls: React.FC<VoiceAssistantControlsProps> = ({
                 setConsentPromptOpen(false);
                 startRecognition();
               }}
-              className="px-3 py-1 text-xs font-medium bg-sky-600 text-white rounded hover:bg-sky-500"
+              className="px-3 py-1 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-700"
             >
               Allow Microphone &amp; Start
             </button>
             <button
               type="button"
               onClick={() => setConsentPromptOpen(false)}
-              className="px-3 py-1 text-xs text-slate-300 hover:bg-slate-800 rounded"
+              className="px-3 py-1 text-xs text-slate-600 hover:bg-slate-200/70 rounded-lg"
             >
               Cancel (Use Text Input)
             </button>
@@ -252,13 +252,13 @@ export const VoiceAssistantControls: React.FC<VoiceAssistantControlsProps> = ({
       )}
 
       {!speechApiSupported && (
-        <div className="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5">
+        <div className="text-[11px] text-slate-600 neu-well rounded-xl px-3 py-1.5">
           Browser Web Speech capture is unavailable in this headless/desktop engine; typed Hindi &amp; English queries work identically below.
         </div>
       )}
 
       {voiceError && (
-        <div className="text-[11px] text-amber-200 bg-amber-500/15 border border-amber-400/30 rounded-lg px-3 py-1.5">
+        <div className="text-[11px] text-amber-800 bg-amber-100 border border-amber-300 rounded-xl px-3 py-1.5">
           {voiceError}
         </div>
       )}

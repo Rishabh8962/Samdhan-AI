@@ -143,8 +143,8 @@ const InnerLandingMapCanvas: React.FC<{
 
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return (
-      <div className="h-[212px] w-full rounded-xl bg-[#0B1528]/90 border border-slate-700/70 p-3 flex flex-col justify-between">
-        <div className="text-[11px] font-medium text-slate-300">
+      <div className="h-[212px] w-full rounded-xl neu-well p-3 flex flex-col justify-between">
+        <div className="text-[11px] font-medium text-slate-600">
           Live district density overview (map tiles offline)
         </div>
         <div className="grid grid-cols-2 gap-1.5 overflow-y-auto mt-2">
@@ -153,10 +153,10 @@ const InnerLandingMapCanvas: React.FC<{
               key={d.district}
               type="button"
               onClick={() => onOpenWorkspace('command-center')}
-              className="text-left px-2.5 py-1.5 rounded-lg bg-[#111E35] border border-slate-700/80 hover:border-sky-400 transition-colors"
+              className="text-left px-2.5 py-1.5 rounded-lg neu-btn hover:border-sky-400 transition-colors"
             >
-              <div className="text-[11px] font-semibold text-slate-100">{d.district}</div>
-              <div className="text-[10px] text-slate-400 tabular-nums">
+              <div className="text-[11px] font-semibold text-slate-900">{d.district}</div>
+              <div className="text-[10px] text-slate-500 tabular-nums">
                 {d.totalComplaints} cases · {d.repeatRate}% repeat
               </div>
             </button>
@@ -169,11 +169,11 @@ const InnerLandingMapCanvas: React.FC<{
   return (
     <div
       data-testid="landing-live-map"
-      className="relative h-[212px] w-full rounded-xl overflow-hidden border border-slate-700/80 shadow-inner bg-[#060D1A]"
+      className="relative h-[212px] w-full rounded-xl overflow-hidden border border-white/80 shadow-inner bg-[#DCE4F0]"
     >
       <GoogleMap
         mapId="DEMO_MAP_ID"
-        colorScheme="DARK"
+        colorScheme="LIGHT"
         internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
         defaultCenter={MP_CENTER}
         defaultZoom={5.45}
@@ -286,20 +286,20 @@ export const LandingLiveMap: React.FC<LandingLiveMapProps> = ({
     <div className="navy-glass rounded-xl p-2.5 flex flex-col justify-between gap-2">
       <div className="flex flex-wrap items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
-          <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-          <span className="text-[11px] font-semibold text-slate-100 truncate">
+          <MapPin className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+          <span className="text-[11px] font-semibold text-slate-900 truncate">
             MP Live Hotspot Map
           </span>
         </div>
 
-        <div className="flex items-center gap-1 p-0.5 bg-[#0B1528] border border-slate-700/80 rounded-lg shrink-0">
+        <div className="flex items-center gap-1 p-0.5 neu-well rounded-lg shrink-0">
           <button
             type="button"
             onClick={() => setViewMode('districts')}
             className={`px-2 py-0.5 text-[10px] font-semibold rounded-md transition-colors whitespace-nowrap ${
               viewMode === 'districts'
-                ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
-                : 'text-slate-400 hover:text-slate-100'
+                ? 'bg-sky-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Districts ({districts.length})
@@ -309,8 +309,8 @@ export const LandingLiveMap: React.FC<LandingLiveMapProps> = ({
             onClick={() => setViewMode('problems')}
             className={`px-2 py-0.5 text-[10px] font-semibold rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap ${
               viewMode === 'problems'
-                ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
-                : 'text-slate-400 hover:text-slate-100'
+                ? 'bg-sky-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Layers className="w-2.5 h-2.5" />
@@ -336,21 +336,21 @@ export const LandingLiveMap: React.FC<LandingLiveMapProps> = ({
           />
         </APIProvider>
       ) : (
-        <div className="h-[205px] w-full rounded-xl bg-[#0B1528] border border-slate-700/70 p-3 flex flex-col items-center justify-center text-center">
-          <MapPin className="w-5 h-5 text-sky-400 mb-1" />
-          <div className="text-xs font-semibold text-slate-100">
+        <div className="h-[205px] w-full rounded-xl neu-well p-3 flex flex-col items-center justify-center text-center">
+          <MapPin className="w-5 h-5 text-sky-600 mb-1" />
+          <div className="text-xs font-semibold text-slate-900">
             Interactive MP Geospatial Map
           </div>
-          <p className="text-[10px] text-slate-400 mt-0.5 max-w-[220px]">
-            Configure <code className="font-mono text-sky-300">VITE_GOOGLE_MAPS_API_KEY</code> to display live Google Maps pins.
+          <p className="text-[10px] text-slate-600 mt-0.5 max-w-[220px]">
+            Configure <code className="font-mono text-sky-700">VITE_GOOGLE_MAPS_API_KEY</code> to display live Google Maps pins.
           </p>
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 text-[10px] text-slate-300 px-0.5">
+      <div className="flex items-center justify-between gap-2 text-[10px] text-slate-600 px-0.5">
         {topDistrict ? (
           <span className="truncate">
-            <strong className="text-slate-100">{topDistrict.district}</strong> ·{' '}
+            <strong className="text-slate-900">{topDistrict.district}</strong> ·{' '}
             {topDistrict.repeatRate}% repeat ({topDistrict.severity})
           </span>
         ) : (
@@ -360,7 +360,7 @@ export const LandingLiveMap: React.FC<LandingLiveMapProps> = ({
           <button
             type="button"
             onClick={() => setFocusDistrict(null)}
-            className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-sky-200 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 hover:text-sky-800 whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-2.5 h-2.5" />
             Reset

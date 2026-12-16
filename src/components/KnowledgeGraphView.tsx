@@ -119,12 +119,13 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
             'border-color': 'data(border)',
             'border-width': 2,
             label: 'data(label)',
-            color: '#e2e8f0',
+            color: '#0f172a',
             'font-size': '10px',
+            'font-weight': 600,
             'text-valign': 'bottom',
             'text-margin-y': 5,
-            'text-background-color': '#060d1a',
-            'text-background-opacity': 0.75,
+            'text-background-color': '#f8fafc',
+            'text-background-opacity': 0.88,
             'text-background-padding': '2px',
             width: 24,
             height: 24,
@@ -133,7 +134,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
         {
           selector: 'node:selected',
           style: {
-            'border-color': '#ffffff',
+            'border-color': '#0f172a',
             'border-width': 3,
             width: 30,
             height: 30,
@@ -142,14 +143,17 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
         {
           selector: 'edge',
           style: {
-            width: 1.4,
-            'line-color': '#475569',
+            width: 1.5,
+            'line-color': '#94a3b8',
             'target-arrow-color': '#64748b',
             'target-arrow-shape': 'triangle',
             'curve-style': 'bezier',
             label: 'data(label)',
             'font-size': '8px',
-            color: '#94a3b8',
+            color: '#475569',
+            'text-background-color': '#eef3f9',
+            'text-background-opacity': 0.85,
+            'text-background-padding': '1px',
             'text-rotation': 'autorotate',
           },
         },
@@ -157,9 +161,9 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
           selector: 'edge:selected',
           style: {
             width: 2.5,
-            'line-color': '#38bdf8',
-            'target-arrow-color': '#38bdf8',
-            color: '#f8fafc',
+            'line-color': '#0284c7',
+            'target-arrow-color': '#0284c7',
+            color: '#0f172a',
           },
         },
       ],
@@ -205,7 +209,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
 
   const handleExportPng = () => {
     if (!cyRef.current) return;
-    const dataUrl = cyRef.current.png({ full: true, bg: '#060d1a' });
+    const dataUrl = cyRef.current.png({ full: true, bg: '#eef3f9' });
     const a = document.createElement('a');
     a.href = dataUrl;
     a.download = 'samadhan-knowledge-graph.png';
@@ -214,17 +218,17 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <section className="navy-glass rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 mb-1">
               <Network className="w-4 h-4" />
               Cytoscape Causal Relationship Graph
             </div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-slate-900">
               Grievance Root-Cause Knowledge Graph
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Interactive exploration across complaints, categories, departments, districts, clusters, root-cause hypotheses, and interventions
             </p>
           </div>
@@ -233,7 +237,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium neu-btn text-slate-800 rounded-lg"
             >
               <Download className="w-3.5 h-3.5" />
               Export JSON
@@ -241,7 +245,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
             <button
               type="button"
               onClick={handleExportPng}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white rounded-lg"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white rounded-lg shadow-sm"
             >
               <Share2 className="w-3.5 h-3.5" />
               Export PNG Snapshot
@@ -250,7 +254,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
         </div>
 
         {/* Search, District & Layout Controls */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-800 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-300/70 items-center">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -259,7 +263,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
             className="md:col-span-5 flex gap-2"
           >
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 aria-label="Search knowledge graph nodes"
@@ -271,7 +275,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
             </div>
             <button
               type="submit"
-              className="px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500"
+              className="px-3 py-1.5 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 shadow-sm"
             >
               Filter
             </button>
@@ -299,10 +303,10 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
                 key={mode}
                 type="button"
                 onClick={() => setLayoutMode(mode)}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border capitalize ${
+                className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border capitalize transition-colors ${
                   layoutMode === mode
-                    ? 'bg-sky-600 border-sky-400 text-white'
-                    : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                    ? 'bg-sky-600 border-sky-600 text-white shadow-sm'
+                    : 'neu-btn text-slate-700'
                 }`}
               >
                 {mode === 'cose' ? 'Force Graph' : mode}
@@ -320,15 +324,15 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
                 key={t}
                 type="button"
                 onClick={() => setEnabledTypes((prev) => ({ ...prev, [t]: !prev[t] }))}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors ${
                   active
-                    ? 'bg-slate-900/90 border-slate-600 text-slate-100'
-                    : 'bg-slate-950/50 border-slate-800 text-slate-500'
+                    ? 'neu-btn text-slate-900'
+                    : 'bg-slate-200/70 border-slate-300 text-slate-500'
                 }`}
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: active ? NODE_COLORS[t].bg : '#475569' }}
+                  style={{ backgroundColor: active ? NODE_COLORS[t].bg : '#94a3b8' }}
                 />
                 {NODE_COLORS[t].label}
               </button>
@@ -338,27 +342,27 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
       </section>
 
       {error && (
-        <div className="bg-rose-500/15 border border-rose-400/30 rounded-xl p-4 text-xs text-rose-200">
+        <div className="bg-rose-50 border border-rose-300 rounded-xl p-4 text-xs text-rose-800">
           {error}
         </div>
       )}
 
       {/* Graph Canvas + Inspector */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 navy-glass rounded-xl p-4 relative">
+        <div className="lg:col-span-8 navy-glass rounded-2xl p-4 relative">
           {loading && (
-            <div className="absolute inset-0 z-10 bg-slate-950/75 flex items-center justify-center text-xs text-slate-300 gap-2 rounded-xl">
-              <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+            <div className="absolute inset-0 z-10 bg-white/75 backdrop-blur-xs flex items-center justify-center text-xs text-slate-700 gap-2 rounded-2xl">
+              <Loader2 className="w-4 h-4 animate-spin text-sky-600" />
               Building causal knowledge graph...
             </div>
           )}
           <div
             ref={containerRef}
             aria-label="Interactive Knowledge Graph Canvas"
-            className="w-full h-[460px] rounded-lg bg-[#050c19] border border-slate-800"
+            className="w-full h-[460px] rounded-xl neu-well"
           />
           {graphData && (
-            <div className="mt-2 flex flex-wrap items-center justify-between text-[11px] text-slate-400">
+            <div className="mt-2 flex flex-wrap items-center justify-between text-[11px] text-slate-600">
               <span>
                 Showing {filteredElements.nodes.length} nodes &amp; {filteredElements.edges.length} causal edges
               </span>
@@ -367,20 +371,20 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
           )}
         </div>
 
-        <div className="lg:col-span-4 navy-glass rounded-xl p-5 space-y-4">
-          <h3 className="text-sm font-semibold text-slate-100">
+        <div className="lg:col-span-4 navy-glass rounded-2xl p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-slate-900">
             Node &amp; Relationship Inspector
           </h3>
 
           {selectedEdge ? (
             <div className="space-y-3 text-xs">
-              <div className="px-2.5 py-1 inline-block rounded bg-sky-500/15 border border-sky-400/30 text-sky-200 font-mono">
+              <div className="px-2.5 py-1 inline-block rounded bg-sky-100 border border-sky-300 text-sky-800 font-mono font-semibold">
                 Edge: {selectedEdge.relationship}
               </div>
-              <div className="text-slate-300">
-                <strong className="text-slate-100">Evidence:</strong> {selectedEdge.evidence}
+              <div className="text-slate-700">
+                <strong className="text-slate-900">Evidence:</strong> {selectedEdge.evidence}
               </div>
-              <div className="text-slate-400 font-mono">
+              <div className="text-slate-600 font-mono">
                 Confidence Score: {Math.round(selectedEdge.confidenceScore * 100)}%
               </div>
             </div>
@@ -394,23 +398,23 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
                   {NODE_COLORS[selectedNode.type].label}
                 </span>
                 {typeof selectedNode.confidenceScore === 'number' && (
-                  <span className="font-mono text-sky-300">
+                  <span className="font-mono font-semibold text-sky-700">
                     Confidence: {Math.round(selectedNode.confidenceScore * 100)}%
                   </span>
                 )}
               </div>
-              <div className="text-sm font-semibold text-slate-100">{selectedNode.label}</div>
+              <div className="text-sm font-semibold text-slate-900">{selectedNode.label}</div>
               {selectedNode.district && (
-                <div className="text-slate-300">District: {selectedNode.district}</div>
+                <div className="text-slate-700">District: {selectedNode.district}</div>
               )}
               {selectedNode.department && (
-                <div className="text-slate-300">Department: {selectedNode.department}</div>
+                <div className="text-slate-700">Department: {selectedNode.department}</div>
               )}
-              <div className="bg-slate-900/75 border border-slate-800 rounded-lg p-3 space-y-1">
+              <div className="neu-well rounded-xl p-3 space-y-1">
                 {Object.entries(selectedNode.meta).map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-2 text-[11px]">
-                    <span className="text-slate-400">{k}</span>
-                    <span className="text-slate-200 font-mono text-right">{String(v)}</span>
+                    <span className="text-slate-600">{k}</span>
+                    <span className="text-slate-900 font-mono font-medium text-right">{String(v)}</span>
                   </div>
                 ))}
               </div>
@@ -418,14 +422,14 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateToCluster(selectedNode.clusterId!)}
-                  className="w-full py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500"
+                  className="w-full py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 shadow-sm"
                 >
                   Open Linked Cluster Workbench
                 </button>
               )}
             </div>
           ) : (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Select any node or causal edge in the graph to inspect its linked evidence and metadata.
             </p>
           )}

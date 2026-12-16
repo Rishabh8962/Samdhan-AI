@@ -40,8 +40,8 @@ export const PredictiveView: React.FC = () => {
 
   if (loading && !data) {
     return (
-      <div className="navy-glass rounded-xl p-10 text-center text-sm text-slate-300 flex items-center justify-center gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+      <div className="navy-glass rounded-2xl p-10 text-center text-sm text-slate-600 flex items-center justify-center gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-sky-600" />
         Computing complaint surge forecasts &amp; uncertainty intervals...
       </div>
     );
@@ -49,7 +49,7 @@ export const PredictiveView: React.FC = () => {
 
   if (error || !data) {
     return (
-      <div className="bg-rose-500/15 border border-rose-400/30 rounded-xl p-6 text-xs text-rose-200">
+      <div className="bg-rose-50 border border-rose-300 rounded-2xl p-6 text-xs text-rose-800">
         {error || 'Unable to load predictive intelligence.'}
       </div>
     );
@@ -57,27 +57,27 @@ export const PredictiveView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="navy-glass rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 mb-1">
               <TrendingUp className="w-4 h-4" />
               Statistical Surge &amp; Risk Forecasting
             </div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-slate-900">
               Predictive Grievance Intelligence ({data.horizonDays}-Day Horizon)
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">{data.methodology}</p>
+            <p className="text-xs text-slate-600 mt-0.5">{data.methodology}</p>
           </div>
 
-          <div className="inline-flex items-center p-1 bg-slate-900 border border-slate-700 rounded-lg text-xs">
+          <div className="inline-flex items-center p-1 neu-well rounded-xl text-xs">
             {[7, 14, 30].map((h) => (
               <button
                 key={h}
                 type="button"
                 onClick={() => setHorizonDays(h)}
-                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
-                  horizonDays === h ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  horizonDays === h ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
                 {h} Days
@@ -86,23 +86,23 @@ export const PredictiveView: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-amber-500/10 border border-amber-400/30 rounded-lg p-3 text-xs text-amber-200">
+        <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900">
           <strong>Statistical Estimate Disclaimer:</strong> {data.estimationDisclaimer}
         </div>
       </section>
 
       {/* Forecast Chart with 80% / 95% Uncertainty Bands */}
-      <section className="navy-glass rounded-xl p-5 space-y-3">
+      <section className="navy-glass rounded-2xl p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-slate-100">
+          <h3 className="text-base font-semibold text-slate-900">
             Observed vs. Projected Complaint Volume (80% &amp; 95% Confidence Bands)
           </h3>
-          <div className="flex items-center gap-4 text-[11px] text-slate-300">
+          <div className="flex items-center gap-4 text-[11px] text-slate-600 font-medium">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-emerald-400" /> Actual
+              <span className="w-3 h-0.5 bg-emerald-600" /> Actual
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-sky-400" /> Projected
+              <span className="w-3 h-0.5 bg-sky-600" /> Projected
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-2 bg-sky-500/30 rounded-xs" /> 80% / 95% CI
@@ -113,22 +113,22 @@ export const PredictiveView: React.FC = () => {
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data.forecastSeries} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-              <XAxis dataKey="period" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={{ stroke: '#334155' }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" vertical={false} />
+              <XAxis dataKey="period" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#94a3b8' }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0f172a',
-                  borderColor: '#334155',
+                  backgroundColor: '#ffffff',
+                  borderColor: '#cbd5e1',
                   borderRadius: '8px',
                   fontSize: '12px',
-                  color: '#f1f5f9',
+                  color: '#0f172a',
                 }}
               />
               <Area type="monotone" dataKey="upper95" name="Upper 95% Bound" stroke="none" fill="#0284c7" fillOpacity={0.14} />
-              <Area type="monotone" dataKey="upper80" name="Upper 80% Bound" stroke="none" fill="#38bdf8" fillOpacity={0.22} />
-              <Line type="monotone" dataKey="actual" name="Observed Actual" stroke="#34d399" strokeWidth={2.5} dot={{ r: 3, fill: '#34d399' }} />
-              <Line type="monotone" dataKey="projected" name="Statistical Projection" stroke="#38bdf8" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3, fill: '#38bdf8' }} />
+              <Area type="monotone" dataKey="upper80" name="Upper 80% Bound" stroke="none" fill="#0284c7" fillOpacity={0.22} />
+              <Line type="monotone" dataKey="actual" name="Observed Actual" stroke="#059669" strokeWidth={2.5} dot={{ r: 3, fill: '#059669' }} />
+              <Line type="monotone" dataKey="projected" name="Statistical Projection" stroke="#0284c7" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3, fill: '#0284c7' }} />
               <Line type="monotone" dataKey="lower80" name="Lower 80% Bound" stroke="#64748b" strokeWidth={1} strokeDasharray="2 3" dot={false} />
             </ComposedChart>
           </ResponsiveContainer>
@@ -137,21 +137,21 @@ export const PredictiveView: React.FC = () => {
 
       {/* Emerging Z-Score Velocity Alerts + Seasonal Patterns */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 navy-glass rounded-xl p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400" />
+        <div className="lg:col-span-6 navy-glass rounded-2xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600" />
             Emerging Z-Score Velocity Surges ({data.emergingIssues.length})
           </h3>
           <div className="space-y-2.5">
             {data.emergingIssues.map((em) => (
-              <div key={em.id} className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-3 text-xs">
+              <div key={em.id} className="neu-well rounded-xl p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-slate-100">{em.title}</span>
-                  <span className="font-mono text-rose-300 font-semibold shrink-0">
+                  <span className="font-semibold text-slate-900">{em.title}</span>
+                  <span className="font-mono text-rose-700 font-semibold shrink-0">
                     Z={em.zScore} (+{em.velocityChangePct}%)
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1">
+                <div className="text-[11px] text-slate-600 mt-1">
                   {em.district} &middot; {em.department} &middot; {em.signalType}
                 </div>
               </div>
@@ -159,22 +159,22 @@ export const PredictiveView: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-6 navy-glass rounded-xl p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-sky-400" />
+        <div className="lg:col-span-6 navy-glass rounded-2xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-sky-600" />
             Madhya Pradesh Seasonal Grievance Cycles
           </h3>
           <div className="space-y-2.5">
             {data.seasonalPatterns.map((sp) => (
-              <div key={sp.season} className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-3 text-xs space-y-1">
+              <div key={sp.season} className="neu-well rounded-xl p-3 text-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-100">
+                  <span className="font-semibold text-slate-900">
                     {sp.season} ({sp.months})
                   </span>
-                  <span className="font-mono text-sky-300">Load Index: {sp.relativeLoadIndex}x</span>
+                  <span className="font-mono font-semibold text-sky-700">Load Index: {sp.relativeLoadIndex}x</span>
                 </div>
-                <p className="text-slate-300">{sp.explanation}</p>
-                <div className="text-[11px] text-slate-400">
+                <p className="text-slate-700">{sp.explanation}</p>
+                <div className="text-[11px] text-slate-500">
                   Dominant: {sp.dominantCategories.join(', ')}
                 </div>
               </div>
@@ -184,16 +184,16 @@ export const PredictiveView: React.FC = () => {
       </section>
 
       {/* District Risk Tiers Table */}
-      <section className="navy-glass rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-800">
-          <h3 className="text-sm font-semibold text-slate-100">
+      <section className="navy-glass rounded-2xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-300/70">
+          <h3 className="text-sm font-semibold text-slate-900">
             District Risk Tiers &amp; Projected 14-Day Inflow
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="navy-table-head border-b border-slate-800 font-semibold">
+              <tr className="navy-table-head border-b border-slate-300/70 font-semibold">
                 <th className="py-2.5 px-4">District &amp; Region</th>
                 <th className="py-2.5 px-3 text-right">30d Count</th>
                 <th className="py-2.5 px-3 text-right">Est. Next 14d</th>
@@ -202,30 +202,30 @@ export const PredictiveView: React.FC = () => {
                 <th className="py-2.5 px-4">Primary Driver</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-slate-300/60">
               {data.districtRisks.map((dr) => (
-                <tr key={dr.district} className="hover:bg-slate-800/40">
+                <tr key={dr.district} className="hover:bg-white/45 transition-colors">
                   <td className="py-2.5 px-4">
-                    <div className="font-semibold text-slate-100">{dr.district}</div>
-                    <div className="text-[11px] text-slate-400">{dr.region}</div>
+                    <div className="font-semibold text-slate-900">{dr.district}</div>
+                    <div className="text-[11px] text-slate-500">{dr.region}</div>
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-200">{dr.current30dCount}</td>
-                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-sky-300">{dr.projectedNext14dCount}</td>
-                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-200">{dr.repeatRatePct}%</td>
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-800">{dr.current30dCount}</td>
+                  <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-sky-700">{dr.projectedNext14dCount}</td>
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-800">{dr.repeatRatePct}%</td>
                   <td className="py-2.5 px-3">
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
                         dr.riskTier === 'Critical'
-                          ? 'bg-rose-500/15 text-rose-200 border-rose-400/35'
+                          ? 'bg-rose-100 text-rose-800 border-rose-300'
                           : dr.riskTier === 'Elevated'
-                            ? 'bg-amber-500/15 text-amber-200 border-amber-400/35'
-                            : 'bg-sky-500/15 text-sky-200 border-sky-400/35'
+                            ? 'bg-amber-100 text-amber-800 border-amber-300'
+                            : 'bg-sky-100 text-sky-800 border-sky-300'
                       }`}
                     >
                       {dr.riskTier}
                     </span>
                   </td>
-                  <td className="py-2.5 px-4 text-slate-300">{dr.primaryDriver}</td>
+                  <td className="py-2.5 px-4 text-slate-700">{dr.primaryDriver}</td>
                 </tr>
               ))}
             </tbody>

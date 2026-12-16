@@ -166,10 +166,10 @@ const GoogleTwinMapCanvas: React.FC<{
   }, [status, onFallbackRequested]);
 
   return (
-    <div className="relative rounded-xl overflow-hidden border border-slate-700/80 h-[430px]">
+    <div className="relative rounded-xl overflow-hidden border border-white/80 h-[430px] bg-[#DCE4F0]">
       {status === APILoadingStatus.LOADING && (
-        <div className="absolute inset-0 z-10 bg-slate-950/75 flex items-center justify-center text-xs text-slate-300 gap-2">
-          <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+        <div className="absolute inset-0 z-10 bg-slate-100/80 flex items-center justify-center text-xs text-slate-700 gap-2">
+          <Loader2 className="w-4 h-4 animate-spin text-sky-600" />
           Initializing Google Maps Digital Twin...
         </div>
       )}
@@ -180,7 +180,7 @@ const GoogleTwinMapCanvas: React.FC<{
         tilt={is3DTilt ? 45 : 0}
         heading={is3DTilt ? 15 : 0}
         mapId="DEMO_MAP_ID"
-        colorScheme="DARK"
+        colorScheme="LIGHT"
         internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
         gestureHandling="greedy"
         streetViewControl={false}
@@ -249,8 +249,8 @@ const IsometricTwinCanvas: React.FC<{
   };
 
   return (
-    <div className="relative rounded-xl border border-slate-700/80 bg-[#050c19] p-3 overflow-hidden">
-      <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+    <div className="relative rounded-xl neu-well p-3 overflow-hidden">
+      <div className="flex items-center justify-between text-[11px] text-slate-600 mb-2">
         <span>2.5D Extruded Madhya Pradesh Choropleth Twin (GeoJSON Boundaries)</span>
         <span>Click any district polygon or extrusion pillar to inspect</span>
       </div>
@@ -262,8 +262,8 @@ const IsometricTwinCanvas: React.FC<{
       >
         <defs>
           <linearGradient id="twinBg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#071226" />
-            <stop offset="100%" stopColor="#0b1a33" />
+            <stop offset="0%" stopColor="#edf2f8" />
+            <stop offset="100%" stopColor="#dfe7f2" />
           </linearGradient>
         </defs>
         <rect x="0" y="0" width="840" height="430" rx="12" fill="url(#twinBg)" />
@@ -276,8 +276,8 @@ const IsometricTwinCanvas: React.FC<{
             y1={20}
             x2={60 + i * 100}
             y2={410}
-            stroke="#1e293b"
-            strokeWidth="0.7"
+            stroke="#cbd5e1"
+            strokeWidth="0.8"
             strokeDasharray="3 4"
           />
         ))}
@@ -288,8 +288,8 @@ const IsometricTwinCanvas: React.FC<{
             y1={50 + i * 80}
             x2={820}
             y2={50 + i * 80}
-            stroke="#1e293b"
-            strokeWidth="0.7"
+            stroke="#cbd5e1"
+            strokeWidth="0.8"
             strokeDasharray="3 4"
           />
         ))}
@@ -301,16 +301,16 @@ const IsometricTwinCanvas: React.FC<{
           const isSelected = selectedDistrict === distName;
           const ring = feat.geometry.coordinates[0] || [];
           const points = ring.map(([lng, lat]) => project(lng, lat).join(',')).join(' ');
-          const fill = metric ? SEVERITY_COLOR[metric.severity] : '#38bdf8';
+          const fill = metric ? SEVERITY_COLOR[metric.severity] : '#0284c7';
 
           return (
             <polygon
               key={distName}
               points={points}
               fill={fill}
-              fillOpacity={isSelected ? 0.42 : 0.16}
-              stroke={isSelected ? '#f8fafc' : '#38bdf8'}
-              strokeWidth={isSelected ? 2.2 : 1}
+              fillOpacity={isSelected ? 0.36 : 0.16}
+              stroke={isSelected ? '#0284c7' : '#0ea5e9'}
+              strokeWidth={isSelected ? 2.4 : 1.1}
               className="cursor-pointer transition-all"
               onClick={() => onSelectDistrict(distName)}
             />
@@ -353,17 +353,17 @@ const IsometricTwinCanvas: React.FC<{
                 height={pillarH}
                 rx={3}
                 fill={color}
-                fillOpacity={0.85}
-                stroke={isSelected ? '#ffffff' : '#0f172a'}
-                strokeWidth={isSelected ? 1.8 : 1}
+                fillOpacity={0.9}
+                stroke={isSelected ? '#0284c7' : '#ffffff'}
+                strokeWidth={isSelected ? 2.2 : 1.2}
               />
               <text
                 x={cx}
-                y={cy - pillarH - 5}
+                y={cy - pillarH - 6}
                 textAnchor="middle"
-                fill="#f1f5f9"
+                fill="#0f172a"
                 fontSize="10"
-                fontWeight="600"
+                fontWeight="700"
               >
                 {d.district} ({d.totalComplaints})
               </text>
@@ -381,9 +381,9 @@ const IsometricTwinCanvas: React.FC<{
                 cx={ax}
                 cy={ay}
                 r={4.2}
-                fill="#e2e8f0"
+                fill="#ffffff"
                 stroke="#0284c7"
-                strokeWidth={1.5}
+                strokeWidth={1.6}
                 pointerEvents="none"
               />
             );
@@ -445,8 +445,8 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
 
   if (loading && !data) {
     return (
-      <div className="navy-glass rounded-xl p-10 text-center text-sm text-slate-300 flex items-center justify-center gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+      <div className="navy-glass rounded-2xl p-10 text-center text-sm text-slate-600 flex items-center justify-center gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-sky-600" />
         Loading Madhya Pradesh Digital Twin &amp; GeoJSON layers...
       </div>
     );
@@ -454,7 +454,7 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
 
   if (error || !data) {
     return (
-      <div className="bg-rose-500/15 border border-rose-400/30 rounded-xl p-6 text-xs text-rose-200">
+      <div className="bg-rose-50 border border-rose-300 rounded-2xl p-6 text-xs text-rose-800">
         {error || 'Unable to load Digital Twin data.'}
       </div>
     );
@@ -463,28 +463,28 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Controls & Layer Bar */}
-      <section className="navy-glass rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 mb-1">
               <Globe2 className="w-4 h-4" />
               Madhya Pradesh Spatial Governance Twin
             </div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-slate-900">
               Interactive District Digital Twin, Heatmap &amp; Historical Playback
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               {data.privacyNotice} &middot; {data.boundaryLicenseNote}
             </p>
           </div>
 
-          <div className="inline-flex items-center p-1 bg-slate-900 border border-slate-700 rounded-lg text-xs">
+          <div className="inline-flex items-center p-1 neu-well rounded-xl text-xs">
             {apiKey && (
               <button
                 type="button"
                 onClick={() => setTwinMode('google')}
-                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
-                  twinMode === 'google' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  twinMode === 'google' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Live Google Maps Twin
@@ -493,8 +493,8 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
             <button
               type="button"
               onClick={() => setTwinMode('isometric')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-colors ${
-                twinMode === 'isometric' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                twinMode === 'isometric' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Box className="w-3.5 h-3.5" />
@@ -503,9 +503,9 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-3 border-t border-slate-800 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-3 border-t border-slate-300/70 items-center">
           <div className="md:col-span-4">
-            <label htmlFor="dt-service" className="block text-[11px] font-medium text-slate-300 mb-1">
+            <label htmlFor="dt-service" className="block text-[11px] font-semibold text-slate-700 mb-1">
               Service-Specific Layer
             </label>
             <select
@@ -524,12 +524,12 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
           </div>
 
           <div className="md:col-span-5">
-            <div className="flex items-center justify-between text-[11px] text-slate-300 mb-1">
-              <span className="inline-flex items-center gap-1 font-medium">
-                <History className="w-3.5 h-3.5 text-sky-400" />
+            <div className="flex items-center justify-between text-[11px] text-slate-600 mb-1">
+              <span className="inline-flex items-center gap-1 font-semibold">
+                <History className="w-3.5 h-3.5 text-sky-600" />
                 Historical Playback Window:
               </span>
-              <span className="font-mono text-sky-300">
+              <span className="font-mono text-sky-700 font-semibold">
                 {activeSnapshot?.windowLabel || (historyDayOffset === 0 ? 'Current' : `${historyDayOffset}d ago`)}
               </span>
             </div>
@@ -539,10 +539,10 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
                   key={snap.daysOffset}
                   type="button"
                   onClick={() => setHistoryDayOffset(snap.daysOffset)}
-                  className={`flex-1 py-1.5 px-2 text-[11px] font-medium rounded-md border transition-colors ${
+                  className={`flex-1 py-1.5 px-2 text-[11px] font-medium rounded-lg transition-colors ${
                     historyDayOffset === snap.daysOffset
-                      ? 'bg-sky-600 border-sky-400 text-white'
-                      : 'bg-slate-900/80 border-slate-700 text-slate-300 hover:bg-slate-800'
+                      ? 'bg-sky-600 text-white shadow-xs'
+                      : 'neu-btn text-slate-700'
                   }`}
                 >
                   {snap.daysOffset === 0 ? 'Current' : `${snap.daysOffset}d ago`}
@@ -555,10 +555,10 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
             <button
               type="button"
               onClick={() => setShowBoundaries((v) => !v)}
-              className={`px-2.5 py-1.5 text-[11px] rounded-md border ${
+              className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border ${
                 showBoundaries
-                  ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
-                  : 'bg-slate-900 border-slate-700 text-slate-400'
+                  ? 'bg-sky-100 border-sky-400 text-sky-800'
+                  : 'neu-btn text-slate-500'
               }`}
             >
               Boundaries
@@ -566,10 +566,10 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
             <button
               type="button"
               onClick={() => setShowHeatmap((v) => !v)}
-              className={`px-2.5 py-1.5 text-[11px] rounded-md border ${
+              className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border ${
                 showHeatmap
-                  ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
-                  : 'bg-slate-900 border-slate-700 text-slate-400'
+                  ? 'bg-rose-100 border-rose-400 text-rose-800'
+                  : 'neu-btn text-slate-500'
               }`}
             >
               Heatmap
@@ -577,10 +577,10 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAssets((v) => !v)}
-              className={`px-2.5 py-1.5 text-[11px] rounded-md border ${
+              className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border ${
                 showAssets
-                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                  : 'bg-slate-900 border-slate-700 text-slate-400'
+                  ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                  : 'neu-btn text-slate-500'
               }`}
             >
               Assets ({data.infrastructureAssets.length})
@@ -589,10 +589,10 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIs3DTilt((v) => !v)}
-                className={`px-2.5 py-1.5 text-[11px] rounded-md border ${
+                className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border ${
                   is3DTilt
-                    ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
-                    : 'bg-slate-900 border-slate-700 text-slate-400'
+                    ? 'bg-sky-100 border-sky-400 text-sky-800'
+                    : 'neu-btn text-slate-500'
                 }`}
               >
                 3D Tilt {is3DTilt ? '45°' : '0°'}
@@ -604,7 +604,7 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
 
       {/* Main Twin Viewport + Selected District Drilldown */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 navy-glass rounded-xl p-4">
+        <div className="lg:col-span-8 navy-glass rounded-2xl p-4">
           {twinMode === 'google' && apiKey ? (
             <APIProvider apiKey={apiKey}>
               <GoogleTwinMapCanvas
@@ -633,55 +633,55 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
         {/* Clickable District Drilldown */}
         <div className="lg:col-span-4 space-y-4">
           {activeMetric && (
-            <div className="navy-glass rounded-xl p-5 space-y-4">
+            <div className="navy-glass rounded-2xl p-5 space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-mono text-sky-300">
+                  <div className="text-[11px] font-mono text-sky-700 font-semibold">
                     District Drilldown &middot; {activeMetric.region}
                   </div>
-                  <h3 className="text-xl font-bold text-slate-100 mt-0.5">{activeMetric.district}</h3>
+                  <h3 className="text-xl font-bold text-slate-900 mt-0.5">{activeMetric.district}</h3>
                 </div>
-                <span className="px-2.5 py-1 text-[11px] font-semibold rounded border border-sky-400/30 bg-sky-500/15 text-sky-200">
+                <span className="px-2.5 py-1 text-[11px] font-semibold rounded border border-sky-300 bg-sky-100 text-sky-800">
                   {activeMetric.severity}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-3">
-                  <div className="text-slate-400">Complaints</div>
-                  <div className="text-lg font-mono font-semibold text-slate-100 mt-0.5">
+                <div className="neu-well rounded-xl p-3">
+                  <div className="text-slate-500">Complaints</div>
+                  <div className="text-lg font-mono font-bold text-slate-900 mt-0.5">
                     {activeMetric.totalComplaints}
                   </div>
                 </div>
-                <div className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-3">
-                  <div className="text-slate-400">Repeat Rate</div>
-                  <div className="text-lg font-mono font-semibold text-rose-300 mt-0.5">
+                <div className="neu-well rounded-xl p-3">
+                  <div className="text-slate-500">Repeat Rate</div>
+                  <div className="text-lg font-mono font-bold text-rose-700 mt-0.5">
                     {activeMetric.repeatRate}%
                   </div>
                 </div>
-                <div className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-3">
-                  <div className="text-slate-400">Active Clusters</div>
-                  <div className="text-lg font-mono font-semibold text-sky-300 mt-0.5">
+                <div className="neu-well rounded-xl p-3">
+                  <div className="text-slate-500">Active Clusters</div>
+                  <div className="text-lg font-mono font-bold text-sky-700 mt-0.5">
                     {activeMetric.activeClusters}
                   </div>
                 </div>
-                <div className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-3">
-                  <div className="text-slate-400">Anomaly Z-Score</div>
-                  <div className="text-lg font-mono font-semibold text-amber-300 mt-0.5">
+                <div className="neu-well rounded-xl p-3">
+                  <div className="text-slate-500">Anomaly Z-Score</div>
+                  <div className="text-lg font-mono font-bold text-amber-700 mt-0.5">
                     {activeMetric.anomalyScore}
                   </div>
                 </div>
               </div>
 
-              <div className="text-xs text-slate-300">
+              <div className="text-xs text-slate-600">
                 Primary Department Pressure:{' '}
-                <strong className="text-slate-100">{activeMetric.topDepartment}</strong>
+                <strong className="text-slate-900">{activeMetric.topDepartment}</strong>
               </div>
 
               <button
                 type="button"
                 onClick={() => onNavigateToComplaints(activeMetric.district)}
-                className="w-full py-2 text-xs font-medium bg-sky-600 text-white rounded-lg hover:bg-sky-500 transition-colors"
+                className="w-full py-2 text-xs font-semibold bg-sky-600 text-white rounded-xl hover:bg-sky-700 shadow-[4px_4px_12px_rgba(2,132,199,0.28)] transition-colors"
               >
                 Inspect {activeMetric.district} Grievances
               </button>
@@ -689,9 +689,9 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
           )}
 
           {/* Infrastructure Issues List */}
-          <div className="navy-glass rounded-xl p-4 space-y-2.5 max-h-60 overflow-y-auto">
-            <div className="text-xs font-semibold text-slate-100 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-sky-400" />
+          <div className="navy-glass rounded-2xl p-4 space-y-2.5 max-h-60 overflow-y-auto">
+            <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-sky-600" />
               Cluster-Linked Infrastructure Assets
             </div>
             {data.infrastructureAssets
@@ -700,11 +700,11 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
               .map((asset) => (
                 <div
                   key={asset.id}
-                  className="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 text-xs flex items-center justify-between gap-2"
+                  className="neu-well rounded-xl p-2.5 text-xs flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-slate-100 truncate">{asset.name}</div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="font-semibold text-slate-900 truncate">{asset.name}</div>
+                    <div className="text-[11px] text-slate-500">
                       {asset.serviceLayer} &middot; {asset.linkedComplaints} reports ({asset.repeatRate}% repeat)
                     </div>
                   </div>
@@ -712,7 +712,7 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateToCluster(asset.clusterId!)}
-                      className="text-[11px] font-medium text-sky-300 hover:underline shrink-0"
+                      className="text-[11px] font-semibold text-sky-700 hover:underline shrink-0"
                     >
                       Cluster
                     </button>
@@ -724,11 +724,11 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
       </section>
 
       {/* District A vs B Comparison */}
-      <section className="navy-glass rounded-xl p-5 space-y-4">
+      <section className="navy-glass rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <GitCompareArrows className="w-4 h-4 text-sky-400" />
-            <h3 className="text-sm font-semibold text-slate-100">
+            <GitCompareArrows className="w-4 h-4 text-sky-600" />
+            <h3 className="text-sm font-semibold text-slate-900">
               District-to-District Spatial Comparison
             </h3>
           </div>
@@ -745,7 +745,7 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
                 </option>
               ))}
             </select>
-            <span className="text-slate-400">vs.</span>
+            <span className="text-slate-500">vs.</span>
             <select
               aria-label="Comparison District B"
               value={compareDistrictB}
@@ -766,30 +766,30 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
             m ? (
               <div
                 key={`${m.district}-${i}`}
-                className="bg-slate-900/75 border border-slate-700/80 rounded-lg p-4 space-y-2 text-xs"
+                className="neu-well rounded-xl p-4 space-y-2 text-xs"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-100">
+                  <span className="text-sm font-bold text-slate-900">
                     {m.district} ({m.region})
                   </span>
-                  <span className="font-mono text-sky-300">Z = {m.anomalyScore}</span>
+                  <span className="font-mono font-semibold text-sky-700">Z = {m.anomalyScore}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-1 tabular-nums">
                   <div>
-                    <div className="text-slate-400">Total</div>
-                    <div className="font-mono font-semibold text-slate-100">{m.totalComplaints}</div>
+                    <div className="text-slate-500">Total</div>
+                    <div className="font-mono font-bold text-slate-900">{m.totalComplaints}</div>
                   </div>
                   <div>
-                    <div className="text-slate-400">Repeat Rate</div>
-                    <div className="font-mono font-semibold text-rose-300">{m.repeatRate}%</div>
+                    <div className="text-slate-500">Repeat Rate</div>
+                    <div className="font-mono font-bold text-rose-700">{m.repeatRate}%</div>
                   </div>
                   <div>
-                    <div className="text-slate-400">Clusters</div>
-                    <div className="font-mono font-semibold text-sky-300">{m.activeClusters}</div>
+                    <div className="text-slate-500">Clusters</div>
+                    <div className="font-mono font-bold text-sky-700">{m.activeClusters}</div>
                   </div>
                 </div>
-                <div className="text-[11px] text-slate-300">
-                  Top Department: <strong>{m.topDepartment}</strong>
+                <div className="text-[11px] text-slate-600">
+                  Top Department: <strong className="text-slate-900">{m.topDepartment}</strong>
                 </div>
               </div>
             ) : null,
@@ -797,13 +797,13 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
         </div>
       </section>
 
-      <div className="text-[11px] text-slate-400 flex items-center gap-2 px-1">
-        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+      <div className="text-[11px] text-slate-600 flex items-center gap-2 px-1">
+        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
         <span>
           <Layers className="w-3 h-3 inline mr-1" />
           All geospatial layers aggregate district &amp; ward metrics only. Citizen PII is never plotted.
         </span>
-        <Sparkles className="w-3 h-3 text-sky-400 ml-auto hidden sm:inline" />
+        <Sparkles className="w-3 h-3 text-sky-600 ml-auto hidden sm:inline" />
       </div>
     </div>
   );
