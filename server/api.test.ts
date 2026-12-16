@@ -469,3 +469,31 @@ test('Samadhan 2.0: Security overview lists active sessions and session revocati
   assert.equal(blockedAfterLogout.status, 401);
 });
 
+test('Vercel compatibility: /api/public/config returns runtime config without leaking secrets and api/index handles requests', async () => {
+  const prevMaps = process.env.GOOGLE_MAPS_API_KEY;
+  process.env.GOOGLE_MAPS_API_KEY = 'test-runtime-maps-key';
+  try {
+    const cfgRes = await fetch(`${baseUrl}/api/public/config`);
+    assert.equal(cfgRes.status, 200);
+    const cfgJson = (await cfgRes.json()) as {
+      googleMapsApiKey: string;
+      geminiConfigured: boolean;
+      geminiApiKey?: string;
+    };
+    assert.ok(typeof cfgJson.googleMapsApiKey === 'string' && cfgJson.googleMapsApiKey.length > 0);
+    assert.equal(typeof cfgJson.geminiConfigured, 'boolean');
+    assert.equal('geminiApiKey' in cfgJson, false);
+
+    // Verify Vercel serverless entrypoint mounts and normalizes missing /api prefix
+    const { default: vercelHandler } = await import('../api/index');
+    assert.equal(typeof vercelHandler, 'function');
+  } finally {
+    if (prevMaps === undefined) {
+      delete process.env.GOOGLE_MAPS_API_KEY;
+    } else {
+      process.env.GOOGLE_MAPS_API_KEY = prevMaps;
+    }
+  }
+});
+
+

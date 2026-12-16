@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import type {
   AuditLogEntry,
@@ -199,7 +200,15 @@ const SEEDED_WORKFLOW_EXECUTIONS: WorkflowExecutionLog[] = [
   },
 ];
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.NOW_REGION,
+);
+
+const DATA_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), 'samadhan-data')
+  : path.resolve(process.cwd(), 'data');
 
 function getDbFilePath(): string {
   return process.env.SAMADHAN_STORE_PATH
@@ -208,11 +217,21 @@ function getDbFilePath(): string {
 }
 
 let memoryCache: SamadhanDatabase | null = null;
+let diskPersistenceWarned = false;
 
-function ensureDataDir(): void {
-  const dir = path.dirname(getDbFilePath());
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+function ensureDataDir(): boolean {
+  try {
+    const dir = path.dirname(getDbFilePath());
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    return true;
+  } catch (err) {
+    if (!diskPersistenceWarned) {
+      diskPersistenceWarned = true;
+      console.warn('Samadhan store using in-memory mode (data directory not writable):', err);
+    }
+    return false;
   }
 }
 
@@ -236,8 +255,8 @@ export function loadDatabase(): SamadhanDatabase {
   if (memoryCache) return memoryCache;
   ensureDataDir();
   const dbFile = getDbFilePath();
-  if (fs.existsSync(dbFile)) {
-    try {
+  try {
+    if (fs.existsSync(dbFile)) {
       const raw = fs.readFileSync(dbFile, 'utf-8');
       const parsed = JSON.parse(raw) as Partial<SamadhanDatabase>;
       // Upgrade older 30-record persisted store if needed
@@ -272,9 +291,9 @@ export function loadDatabase(): SamadhanDatabase {
         };
         return memoryCache;
       }
-    } catch {
-      // Fallback to fresh seed if corrupted
     }
+  } catch {
+    // Fallback to fresh seed if unreadable or corrupted
   }
   memoryCache = createSeedDatabase();
   saveDatabase(memoryCache);
@@ -283,8 +302,15 @@ export function loadDatabase(): SamadhanDatabase {
 
 export function saveDatabase(db: SamadhanDatabase): void {
   memoryCache = db;
-  ensureDataDir();
-  fs.writeFileSync(getDbFilePath(), JSON.stringify(db, null, 2), 'utf-8');
+  try {
+    if (!ensureDataDir()) return;
+    fs.writeFileSync(getDbFilePath(), JSON.stringify(db, null, 2), 'utf-8');
+  } catch (err) {
+    if (!diskPersistenceWarned) {
+      diskPersistenceWarned = true;
+      console.warn('Samadhan store fell back to in-memory persistence:', err);
+    }
+  }
 }
 
 export function resetDatabaseToSeed(): SamadhanDatabase {

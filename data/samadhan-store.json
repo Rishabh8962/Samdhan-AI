@@ -29544,6 +29544,16 @@
   ],
   "auditLogs": [
     {
+      "id": "AUD-1797415630061-460",
+      "timestamp": "2026-12-16T10:07:10.061Z",
+      "actorEmail": "ps.samadhan@mp.gov.in",
+      "actorRole": "State Administrator",
+      "action": "auth:demo_session",
+      "resource": "/api/auth/demo-session",
+      "outcome": "ALLOWED",
+      "details": "Issued signed Bearer session for role State Administrator (All 12 Monitored MP Districts)."
+    },
+    {
       "id": "AUD-1797415055567-974",
       "timestamp": "2026-12-16T09:57:35.567Z",
       "actorEmail": "ps.samadhan@mp.gov.in",

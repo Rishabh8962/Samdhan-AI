@@ -96,6 +96,20 @@ export function createApp() {
     });
   });
 
+  // Public non-secret client configuration (supports Vercel runtime Maps env vars)
+  app.get('/api/public/config', (_req, res) => {
+    const googleMapsApiKey = (
+      process.env.VITE_GOOGLE_MAPS_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY ||
+      process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
+      ''
+    ).trim();
+    res.json({
+      googleMapsApiKey,
+      geminiConfigured: hasLiveGeminiKey(),
+    });
+  });
+
   // ---------------------------------------------------------------------------
   // AUTHENTICATION & USER MANAGEMENT (RBAC)
   // ---------------------------------------------------------------------------

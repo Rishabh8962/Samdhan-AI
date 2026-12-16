@@ -12,6 +12,7 @@ import {
   useMap,
 } from '@vis.gl/react-google-maps';
 import { AlertTriangle, ArrowUpRight, Layers, MapPin } from 'lucide-react';
+import { useGoogleMapsKey } from '../hooks/useGoogleMapsKey';
 import type {
   DistrictHotspotMetric,
   MapProblemLocation,
@@ -172,8 +173,8 @@ const InnerGoogleMapCanvas: React.FC<{
         style={{ height: `${heightPx}px` }}
         className="w-full rounded-xl neu-well p-4 flex flex-col justify-between overflow-hidden"
       >
-        <div className="text-xs text-amber-800 bg-amber-100 border border-amber-300 rounded-md px-3 py-2">
-          Interactive Google Maps tiles unavailable. Showing spatial district problem directory.
+        <div className="text-xs text-amber-900 bg-amber-100 border border-amber-300 rounded-md px-3 py-2">
+          Google Maps tiles could not load on this host (verify <code className="font-mono">VITE_GOOGLE_MAPS_API_KEY</code>, Maps JavaScript API, and HTTP referrer allowlist such as <code className="font-mono">https://*.vercel.app/*</code>). Showing interactive district problem directory.
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto mt-2">
           {districts.map((d) => (
@@ -346,7 +347,7 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
   heightPx,
 }) => {
   const [viewMode, setViewMode] = useState<'problems' | 'districts'>('problems');
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const { apiKey, loading: keyLoading } = useGoogleMapsKey();
   const resolvedHeight = heightPx ?? (compact ? 226 : 380);
 
   const activeName =
@@ -402,6 +403,14 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
               heightPx={resolvedHeight}
             />
           </APIProvider>
+        ) : keyLoading ? (
+          <div
+            style={{ height: `${resolvedHeight}px` }}
+            className="w-full rounded-xl neu-well p-4 flex flex-col justify-center items-center text-center"
+          >
+            <MapPin className="w-5 h-5 text-sky-600 mb-1 animate-pulse" />
+            <div className="text-xs font-semibold text-slate-900">Loading Google Maps...</div>
+          </div>
         ) : (
           <div
             style={{ height: `${resolvedHeight}px` }}
@@ -409,8 +418,8 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
           >
             <MapPin className="w-5 h-5 text-sky-600 mb-1" />
             <div className="text-xs font-semibold text-slate-900">Google Maps Preview</div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
-              Configure VITE_GOOGLE_MAPS_API_KEY to enable live map tiles
+            <div className="text-[11px] text-slate-500 mt-0.5 max-w-xs">
+              Set VITE_GOOGLE_MAPS_API_KEY in deployment environment variables and redeploy to enable live map tiles
             </div>
           </div>
         )}
@@ -471,6 +480,16 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
             heightPx={resolvedHeight}
           />
         </APIProvider>
+      ) : keyLoading ? (
+        <div
+          style={{ height: `${resolvedHeight}px` }}
+          className="w-full rounded-xl neu-well p-5 flex flex-col justify-center items-center text-center"
+        >
+          <MapPin className="w-6 h-6 text-sky-600 mb-2 animate-pulse" />
+          <div className="text-sm font-semibold text-slate-900">
+            Loading Google Maps configuration...
+          </div>
+        </div>
       ) : (
         <div
           style={{ height: `${resolvedHeight}px` }}
@@ -481,7 +500,7 @@ export const MadhyaPradeshMap: React.FC<MadhyaPradeshMapProps> = ({
             Google Maps API key not detected
           </div>
           <p className="text-xs text-slate-600 mt-1 max-w-md">
-            Configure <code className="font-mono text-sky-700">VITE_GOOGLE_MAPS_API_KEY</code> in Secrets to render interactive Madhya Pradesh maps.
+            Set <code className="font-mono text-sky-700">VITE_GOOGLE_MAPS_API_KEY</code> (or <code className="font-mono text-sky-700">GOOGLE_MAPS_API_KEY</code>) in your deployment Environment Variables and redeploy to render interactive Madhya Pradesh maps.
           </p>
         </div>
       )}

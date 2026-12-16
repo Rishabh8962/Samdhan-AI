@@ -23,6 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { fetchDigitalTwinApi } from '../api';
+import { useGoogleMapsKey } from '../hooks/useGoogleMapsKey';
 import type {
   DigitalTwinInfrastructureAsset,
   DigitalTwinResponse,
@@ -397,7 +398,7 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
   onNavigateToComplaints,
   onNavigateToCluster,
 }) => {
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const { apiKey } = useGoogleMapsKey();
 
   const [serviceLayer, setServiceLayer] = useState('All');
   const [historyDayOffset, setHistoryDayOffset] = useState<number>(0);
@@ -406,6 +407,13 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const [twinMode, setTwinMode] = useState<'google' | 'isometric'>(apiKey ? 'google' : 'isometric');
+  const [mapsFallbackNote, setMapsFallbackNote] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (apiKey && !mapsFallbackNote) {
+      setTwinMode('google');
+    }
+  }, [apiKey, mapsFallbackNote]);
   const [is3DTilt, setIs3DTilt] = useState(true);
   const [showBoundaries, setShowBoundaries] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(true);
@@ -606,7 +614,7 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 navy-glass rounded-2xl p-4">
           {twinMode === 'google' && apiKey ? (
-            <APIProvider apiKey={apiKey}>
+            <APIProvider apiKey={apiKey} libraries={['marker']} language="en" region="IN">
               <GoogleTwinMapCanvas
                 data={data}
                 selectedDistrict={selectedDistrict}
@@ -616,17 +624,27 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
                 showAssets={showAssets}
                 is3DTilt={is3DTilt}
                 onNavigateToCluster={onNavigateToCluster}
-                onFallbackRequested={() => setTwinMode('isometric')}
+                onFallbackRequested={() => {
+                  setMapsFallbackNote(true);
+                  setTwinMode('isometric');
+                }}
               />
             </APIProvider>
           ) : (
-            <IsometricTwinCanvas
-              data={data}
-              selectedDistrict={selectedDistrict}
-              onSelectDistrict={setSelectedDistrict}
-              showHeatmap={showHeatmap}
-              showAssets={showAssets}
-            />
+            <div className="space-y-2">
+              {mapsFallbackNote && (
+                <div className="text-[11px] text-amber-900 bg-amber-100 border border-amber-300 rounded-lg px-3 py-2">
+                  Switched to 2.5D Isometric Twin because Google Maps tiles could not load on this host (check API key HTTP referrer allowlist and Maps JavaScript API).
+                </div>
+              )}
+              <IsometricTwinCanvas
+                data={data}
+                selectedDistrict={selectedDistrict}
+                onSelectDistrict={setSelectedDistrict}
+                showHeatmap={showHeatmap}
+                showAssets={showAssets}
+              />
+            </div>
           )}
         </div>
 

@@ -12,6 +12,7 @@ import {
   useMap,
 } from '@vis.gl/react-google-maps';
 import { ArrowUpRight, Layers, MapPin, RotateCcw } from 'lucide-react';
+import { useGoogleMapsKey } from '../hooks/useGoogleMapsKey';
 import type {
   DistrictHotspotMetric,
   MapProblemLocation,
@@ -144,8 +145,13 @@ const InnerLandingMapCanvas: React.FC<{
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return (
       <div className="h-[212px] w-full rounded-xl neu-well p-3 flex flex-col justify-between">
-        <div className="text-[11px] font-medium text-slate-600">
-          Live district density overview (map tiles offline)
+        <div>
+          <div className="text-[11px] font-semibold text-slate-800">
+            Live district density overview (map tiles blocked or offline)
+          </div>
+          <div className="text-[10px] text-amber-800 mt-0.5">
+            Allow this domain in Google Cloud API key HTTP referrers and verify Maps JavaScript API is enabled.
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-1.5 overflow-y-auto mt-2">
           {districts.slice(0, 6).map((d) => (
@@ -276,7 +282,7 @@ export const LandingLiveMap: React.FC<LandingLiveMapProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<'districts' | 'problems'>('districts');
   const [focusDistrict, setFocusDistrict] = useState<string | null>(null);
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const { apiKey, loading: keyLoading } = useGoogleMapsKey();
 
   const topDistrict =
     (focusDistrict ? districts.find((d) => d.district === focusDistrict) : null) ||
@@ -335,14 +341,21 @@ export const LandingLiveMap: React.FC<LandingLiveMapProps> = ({
             onOpenWorkspace={onOpenWorkspace}
           />
         </APIProvider>
+      ) : keyLoading ? (
+        <div className="h-[212px] w-full rounded-xl neu-well p-3 flex flex-col items-center justify-center text-center">
+          <MapPin className="w-5 h-5 text-sky-600 mb-1 animate-pulse" />
+          <div className="text-xs font-semibold text-slate-900">
+            Loading MP Geospatial Map...
+          </div>
+        </div>
       ) : (
-        <div className="h-[205px] w-full rounded-xl neu-well p-3 flex flex-col items-center justify-center text-center">
+        <div className="h-[212px] w-full rounded-xl neu-well p-3 flex flex-col items-center justify-center text-center">
           <MapPin className="w-5 h-5 text-sky-600 mb-1" />
           <div className="text-xs font-semibold text-slate-900">
             Interactive MP Geospatial Map
           </div>
-          <p className="text-[10px] text-slate-600 mt-0.5 max-w-[220px]">
-            Configure <code className="font-mono text-sky-700">VITE_GOOGLE_MAPS_API_KEY</code> to display live Google Maps pins.
+          <p className="text-[10px] text-slate-600 mt-0.5 max-w-[250px]">
+            Set <code className="font-mono text-sky-700">VITE_GOOGLE_MAPS_API_KEY</code> in deployment environment variables and redeploy to display live Google Maps pins.
           </p>
         </div>
       )}
