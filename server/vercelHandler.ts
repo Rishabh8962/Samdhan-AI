@@ -58,5 +58,16 @@ export default function handler(req: VercelRequest, res: ServerResponse) {
     req._body = true;
   }
 
-  return app(req as Parameters<typeof app>[0], res as Parameters<typeof app>[1]);
+  try {
+    return app(req as Parameters<typeof app>[0], res as Parameters<typeof app>[1]);
+  } catch (err) {
+    console.error('Samadhan Vercel handler error:', err);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      const message = err instanceof Error ? err.message : 'Serverless function execution failed';
+      res.end(JSON.stringify({ error: message }));
+    }
+    return undefined;
+  }
 }

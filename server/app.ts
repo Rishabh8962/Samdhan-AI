@@ -1805,5 +1805,25 @@ export function createApp() {
     },
   );
 
+  // Structured JSON 404 for unknown API routes
+  app.use('/api', (req, res) => {
+    res.status(404).json({ error: `API endpoint not found: ${req.method} ${req.originalUrl}` });
+  });
+
+  // Global Express error handler to prevent opaque HTML 500 responses
+  app.use(
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction,
+    ) => {
+      console.error('Samadhan API unhandled error:', err);
+      if (res.headersSent) return;
+      const message = err instanceof Error ? err.message : 'Internal server error';
+      res.status(500).json({ error: message });
+    },
+  );
+
   return app;
 }

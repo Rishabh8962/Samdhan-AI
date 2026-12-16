@@ -108,9 +108,32 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
 
   if (error) {
     return (
-      <div className="bg-rose-50 border border-rose-300 rounded-2xl p-6 text-sm text-rose-800">
-        <h2 className="font-semibold text-rose-900">Unable to load Command Center metrics</h2>
-        <p className="mt-1">{error}</p>
+      <div className="bg-rose-50 border border-rose-300 rounded-2xl p-6 text-sm text-rose-800 space-y-3">
+        <div>
+          <h2 className="font-semibold text-rose-900">Unable to load Command Center metrics</h2>
+          <p className="mt-1">{error}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setLoading(true);
+            fetchDashboard({
+              timeframeDays: timeframeDays === 0 ? undefined : timeframeDays,
+              department,
+              district,
+              category,
+            })
+              .then((res) => setData(res))
+              .catch((err) =>
+                setError(err instanceof Error ? err.message : 'Failed to load dashboard.'),
+              )
+              .finally(() => setLoading(false));
+          }}
+          className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-700 text-white hover:bg-rose-800 transition-colors"
+        >
+          Retry Loading Metrics
+        </button>
       </div>
     );
   }
